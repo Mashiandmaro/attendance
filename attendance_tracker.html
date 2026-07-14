@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>考勤时长统计</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="考勤统计">
+<meta name="theme-color" content="#4F46E5">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='15' y='22' width='70' height='70' rx='10' fill='%234F46E5'/><rect x='15' y='22' width='70' height='18' rx='4' fill='%23818CF8'/><line x1='30' y1='8' x2='30' y2='30' stroke='%234F46E5' stroke-width='6' stroke-linecap='round'/><line x1='70' y1='8' x2='70' y2='30' stroke='%234F46E5' stroke-width='6' stroke-linecap='round'/><text x='50' y='68' text-anchor='middle' font-size='28' font-weight='bold' fill='white'>考勤</text></svg>">
+<style>
+:root {
+  --primary: #4F46E5;
+  --primary-light: #818CF8;
+  --primary-dark: #3730A3;
+  --primary-bg: #EEF2FF;
+  --success: #10B981;
+  --success-bg: #D1FAE5;
+  --success-text: #065F46;
+  --warning: #F59E0B;
+  --warning-bg: #FEF3C7;
+  --warning-text: #92400E;
+  --danger: #EF4444;
+  --danger-bg: #FEE2E2;
+  --danger-text: #991B1B;
+  --bg: #F3F4F6;
+  --surface: #FFFFFF;
+  --border: #E5E7EB;
+  --text: #111827;
+  --text-secondary: #6B7280;
+  --text-muted: #9CA3AF;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.04);
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+  --transition: 200ms ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  margin-bottom: 24px;
+}
+.app-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.app-title svg { width: 32px; height: 32px; color: var(--primary); }
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.month-nav button {
+  width: 36px; height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  color: var(--text);
+  transition: var(--transition);
+}
+.month-nav button:hover { background: var(--primary-bg); border-color: var(--primary-light); }
+.month-nav .month-label {
+  font-size: 1.1rem;
+  font-weight: 600;
+  min-width: 140px;
+  text-align: center;
+  color: var(--text);
+}
+.btn-today {
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+  color: var(--primary);
+  transition: var(--transition);
+  white-space: nowrap;
+}
+.btn-today:hover { background: var(--primary-bg); }
+
+/* Summary Cards */
+.summary-section {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.summary-card {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.summary-card__label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.summary-card__value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.summary-card__sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.summary-card--today { border-left: 3px solid var(--primary); }
+
+/* Action Bar */
+.action-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: var(--font);
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--bg); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { opacity: 0.9; }
+.btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+
+/* Calendar */
+.calendar-section { margin-bottom: 24px; }
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.calendar-weekday {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 8px 0;
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.calendar-cell {
+  aspect-ratio: 1.2;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 72px;
+}
+.calendar-cell:hover { border-color: var(--primary-light); box-shadow: var(--shadow-md); }
+.calendar-cell--empty { background: transparent; border-color: transparent; cursor: default; }
+.calendar-cell--empty:hover { border-color: transparent; box-shadow: none; }
+.calendar-cell--off { background: #F9FAFB; border-color: #F3F4F6; }
+.calendar-cell--full { background: var(--success-bg); border-color: #A7F3D0; }
+.calendar-cell--partial { background: var(--warning-bg); border-color: #FCD34D; }
+.calendar-cell--incomplete { background: var(--danger-bg); border-color: #FCA5A5; }
+.calendar-cell--today { border: 2px solid var(--primary); }
+
+.cell__date { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+.cell__hours { font-size: 0.85rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+.cell__times { font-size: 0.65rem; color: var(--text-muted); margin-top: 1px; }
+.calendar-cell--off .cell__date { color: var(--text-muted); }
+.calendar-cell--full .cell__hours { color: var(--success-text); }
+.calendar-cell--partial .cell__hours { color: var(--warning-text); }
+.calendar-cell--incomplete .cell__hours { color: var(--danger-text); }
+.calendar-cell--off .cell__hours { color: var(--text-muted); }
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--text-muted);
+}
+.empty-state svg { width: 64px; height: 64px; margin-bottom: 16px; color: var(--text-muted); }
+.empty-state p { font-size: 0.95rem; margin-bottom: 4px; }
+.empty-state .empty-state__hint { font-size: 0.8rem; }
+
+/* Modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  width: 90%;
+  max-width: 460px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: modalIn 0.2s ease;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(-8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.modal-header h2 { font-size: 1.2rem; font-weight: 700; }
+.modal-close {
+  width: 32px; height: 32px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 1.3rem;
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { background: var(--bg); color: var(--text); }
+
+/* Form */
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary); }
+.form-row { display: flex; gap: 12px; }
+.form-row > * { flex: 1; }
+.form-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  font-family: var(--font);
+  transition: var(--transition);
+  background: var(--surface);
+}
+.form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-bg); }
+select.form-input { cursor: pointer; }
+.form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+.form-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+.quick-fill { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+
+/* Upload Zone */
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-md);
+  padding: 40px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+  margin-bottom: 16px;
+}
+.upload-zone:hover, .upload-zone.drag-over { border-color: var(--primary); background: var(--primary-bg); }
+.upload-zone svg { width: 48px; height: 48px; color: var(--text-muted); margin-bottom: 8px; }
+.upload-zone p { font-size: 0.9rem; color: var(--text-secondary); }
+.upload-zone .upload-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+.upload-zone input[type="file"] { display: none; }
+
+/* OCR progress */
+.ocr-progress { margin: 12px 0; display: none; }
+.ocr-progress.active { display: block; }
+.progress-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar__fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+  width: 0%;
+}
+.progress-label { font-size: 0.8rem; color: var(--text-secondary); margin-top: 6px; }
+
+/* OCR Review */
+.ocr-review {
+  background: var(--bg);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin: 12px 0;
+  display: none;
+}
+.ocr-review.active { display: block; }
+.ocr-review__field { margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.ocr-review__field label { font-size: 0.8rem; font-weight: 600; min-width: 48px; color: var(--text-secondary); }
+.ocr-review__field input { flex: 1; }
+.ocr-review__field .status-icon { font-size: 0.9rem; }
+.ocr-raw-text { font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; padding: 8px; background: var(--surface); border-radius: var(--radius-sm); max-height: 80px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; }
+
+/* Day Detail */
+.day-detail-info { margin-bottom: 16px; }
+.day-detail-info p { margin-bottom: 4px; font-size: 0.9rem; }
+.day-detail-info strong { color: var(--text-secondary); }
+
+/* Settings */
+.settings-group { margin-bottom: 16px; }
+.workday-toggles { display: flex; gap: 4px; flex-wrap: wrap; }
+.workday-toggle {
+  width: 38px; height: 38px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: var(--transition);
+  display: flex; align-items: center; justify-content: center;
+}
+.workday-toggle:hover { border-color: var(--primary-light); }
+.workday-toggle.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* Toast */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.toast {
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  box-shadow: var(--shadow-lg);
+  animation: toastIn 0.3s ease;
+  max-width: 360px;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.toast--success { background: var(--success-bg); color: var(--success-text); border: 1px solid #A7F3D0; }
+.toast--error { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #FCA5A5; }
+.toast--info { background: var(--primary-bg); color: var(--primary-dark); border: 1px solid #C7D2FE; }
+
+/* Footer */
+.app-footer {
+  text-align: center;
+  padding: 16px 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .summary-section { grid-template-columns: repeat(2, 1fr); }
+  .calendar-cell { aspect-ratio: auto; min-height: 56px; padding: 4px; }
+  .cell__times { display: none; }
+  .modal { width: 95%; padding: 16px; max-height: 90vh; }
+  .app-title { font-size: 1.2rem; }
+  .form-row { flex-direction: column; }
+}
+@media (max-width: 480px) {
+  .summary-section { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .summary-card { padding: 12px; }
+  .summary-card__value { font-size: 1.2rem; }
+  .app-header { flex-wrap: wrap; gap: 8px; }
+  .month-nav .month-label { min-width: 120px; font-size: 1rem; }
+  .action-bar { flex-direction: column; }
+  .btn { justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="app-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><circle cx="12" cy="14" r="1"/></svg>
+      考勤时间统计
+    </div>
+    <div class="month-nav">
+      <button id="btn-prev-month" title="上一月">&lsaquo;</button>
+      <span class="month-label" id="month-label">2026年 07月</span>
+      <button id="btn-next-month" title="下一月">&rsaquo;</button>
+      <button class="btn-today" id="btn-today">今天</button>
+    </div>
+  </header>
+
+  <!-- Summary Cards -->
+  <section class="summary-section">
+    <div class="summary-card">
+      <div class="summary-card__label">出勤天数</div>
+      <div class="summary-card__value" id="stat-days">0 天</div>
+      <div class="summary-card__sub" id="stat-total-days">本月共 31 天</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card__label">本月总工时</div>
+      <div class="summary-card__value" id="stat-total">0h</div>
+      <div class="summary-card__sub" id="stat-complete">满勤 0 天</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card__label">日均工时</div>
+      <div class="summary-card__value" id="stat-avg">0h</div>
+      <div class="summary-card__sub" id="stat-target">目标 8h/天</div>
+    </div>
+    <div class="summary-card summary-card--today">
+      <div class="summary-card__label">今日打卡</div>
+      <div class="summary-card__value" id="stat-today">--</div>
+      <div class="summary-card__sub" id="stat-today-detail"></div>
+    </div>
+  </section>
+
+  <!-- Action Bar -->
+  <section class="action-bar">
+    <button class="btn btn-primary" id="btn-manual-entry">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      手动录入
+    </button>
+    <button class="btn btn-secondary" id="btn-upload-screenshot">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      上传截图识别
+    </button>
+    <button class="btn btn-secondary" id="btn-settings" style="margin-left:auto">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    </button>
+  </section>
+
+  <!-- Calendar -->
+  <section class="calendar-section">
+    <div class="calendar-weekdays">
+      <div class="calendar-weekday">一</div>
+      <div class="calendar-weekday">二</div>
+      <div class="calendar-weekday">三</div>
+      <div class="calendar-weekday">四</div>
+      <div class="calendar-weekday">五</div>
+      <div class="calendar-weekday" style="color:#EF4444">六</div>
+      <div class="calendar-weekday" style="color:#EF4444">日</div>
+    </div>
+    <div class="calendar-grid" id="calendar-grid"></div>
+    <div class="empty-state" id="empty-state" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <p>本月暂无考勤记录</p>
+      <p class="empty-state__hint">点击上方按钮开始录入，或上传打卡截图自动识别</p>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    <span id="storage-info">本地存储</span> · 快捷键: Ctrl+N 手动录入 · Ctrl+U 上传截图 · Esc 关闭弹窗
+  </footer>
+</div>
+
+<!-- Manual Entry Modal -->
+<div class="modal-overlay" id="modal-manual">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-manual-title">手动录入考勤</h2>
+      <button class="modal-close" data-close>&times;</button>
+    </div>
+    <div class="quick-fill">
+      <button class="btn btn-secondary btn-sm" id="quick-fill-now">今日正常 10h</button>
+      <button class="btn btn-secondary btn-sm" id="quick-fill-yesterday">昨日正常 10h</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">日期</label>
+      <input type="date" class="form-input" id="input-date">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">上班时间</label>
+        <input type="time" class="form-input" id="input-clockin">
+      </div>
+      <div class="form-group">
+        <label class="form-label">下班时间</label>
+        <input type="time" class="form-input" id="input-clockout">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">备注</label>
+      <input type="text" class="form-input" id="input-notes" placeholder="可选">
+    </div>
+    <input type="hidden" id="input-edit-date">
+    <div class="form-actions">
+      <button class="btn btn-secondary" data-close>取消</button>
+      <button class="btn btn-primary" id="btn-save-manual">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Upload Screenshot Modal -->
+<div class="modal-overlay" id="modal-upload">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>上传打卡截图</h2>
+      <button class="modal-close" data-close>&times;</button>
+    </div>
+    <div class="upload-zone" id="upload-zone">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <p>点击或拖拽上传打卡截图</p>
+      <p class="upload-hint">支持钉钉/企业微信截图，也可直接粘贴 (Ctrl+V)</p>
+      <input type="file" id="upload-file-input" accept="image/*">
+    </div>
+    <div class="ocr-progress" id="ocr-progress">
+      <div class="progress-bar"><div class="progress-bar__fill" id="progress-fill"></div></div>
+      <div class="progress-label" id="progress-label">准备中...</div>
+    </div>
+    <div class="ocr-review" id="ocr-review">
+      <h3 style="font-size:0.9rem;margin-bottom:12px;">识别结果 <span id="ocr-confidence" style="font-weight:400;color:var(--text-muted)"></span></h3>
+      <div class="ocr-review__field">
+        <label>日期</label>
+        <input type="date" class="form-input" id="ocr-date">
+        <span class="status-icon" id="ocr-date-status"></span>
+      </div>
+      <div class="ocr-review__field">
+        <label>上班</label>
+        <input type="time" class="form-input" id="ocr-clockin">
+        <span class="status-icon" id="ocr-clockin-status"></span>
+      </div>
+      <div class="ocr-review__field">
+        <label>下班</label>
+        <input type="time" class="form-input" id="ocr-clockout">
+        <span class="status-icon" id="ocr-clockout-status"></span>
+      </div>
+      <details style="margin-top:8px;">
+        <summary style="font-size:0.8rem;color:var(--text-muted);cursor:pointer;">原始识别文本</summary>
+        <div class="ocr-raw-text" id="ocr-raw-text"></div>
+      </details>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-secondary" id="btn-ocr-retry" style="display:none">重新上传</button>
+      <button class="btn btn-secondary" data-close>放弃</button>
+      <button class="btn btn-primary" id="btn-save-ocr" style="display:none">确认并保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Day Detail Modal -->
+<div class="modal-overlay" id="modal-day">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-day-title">考勤详情</h2>
+      <button class="modal-close" data-close>&times;</button>
+    </div>
+    <div class="day-detail-info">
+      <p><strong>日期：</strong><span id="detail-date"></span></p>
+      <p><strong>上班：</strong><span id="detail-clockin"></span></p>
+      <p><strong>下班：</strong><span id="detail-clockout"></span></p>
+      <p><strong>时长：</strong><span id="detail-hours"></span></p>
+      <p><strong>来源：</strong><span id="detail-source"></span></p>
+      <p><strong>备注：</strong><span id="detail-notes"></span></p>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-danger btn-sm" id="btn-delete-day">删除记录</button>
+      <button class="btn btn-secondary btn-sm" id="btn-edit-day">编辑</button>
+      <button class="btn btn-primary btn-sm" data-close>关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="modal-settings">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>设置</h2>
+      <button class="modal-close" data-close>&times;</button>
+    </div>
+    <div class="settings-group">
+      <label class="form-label">每日目标工时（小时）</label>
+      <input type="number" class="form-input" id="setting-target-hours" min="1" max="16" step="0.5">
+    </div>
+    <div class="settings-group">
+      <label class="form-label">工作日</label>
+      <div class="workday-toggles" id="workday-toggles">
+        <button class="workday-toggle" data-day="1">一</button>
+        <button class="workday-toggle" data-day="2">二</button>
+        <button class="workday-toggle" data-day="3">三</button>
+        <button class="workday-toggle" data-day="4">四</button>
+        <button class="workday-toggle" data-day="5">五</button>
+        <button class="workday-toggle" data-day="6">六</button>
+        <button class="workday-toggle" data-day="0">日</button>
+      </div>
+    </div>
+    <div class="form-actions" style="flex-wrap:wrap; justify-content:space-between;">
+      <div>
+        <button class="btn btn-secondary btn-sm" id="btn-export">导出数据</button>
+        <button class="btn btn-secondary btn-sm" id="btn-import">导入数据</button>
+        <input type="file" id="import-file-input" accept=".json" style="display:none">
+      </div>
+      <div>
+        <button class="btn btn-danger btn-sm" id="btn-clear-data">清空数据</button>
+        <button class="btn btn-primary btn-sm" id="btn-save-settings">保存设置</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+// ============================================================
+// CONSTANTS & CONFIG
+// ============================================================
+const STORAGE_KEY = 'attendance_tracker_v1';
+const DEFAULT_DATA = {
+  version: 1,
+  records: {},
+  settings: { targetHoursPerDay: 10, workDays: [1, 2, 3, 4, 5] }
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let currentYear, currentMonth;
+let ocrWorker = null;
+let ocrResult = null;
+
+// ============================================================
+// STORAGE MODULE
+// ============================================================
+const Storage = {
+  load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      const data = JSON.parse(raw);
+      if (!data.records) data.records = {};
+      if (!data.settings) data.settings = JSON.parse(JSON.stringify(DEFAULT_DATA.settings));
+      if (!data.settings.workDays) data.settings.workDays = DEFAULT_DATA.settings.workDays;
+      if (!data.settings.targetHoursPerDay) data.settings.targetHoursPerDay = DEFAULT_DATA.settings.targetHoursPerDay;
+      return data;
+    } catch (e) {
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+  },
+
+  save(data) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      if (e.name === 'QuotaExceededError') {
+        showToast('存储空间不足，请导出数据后清理旧记录', 'error');
+      } else {
+        showToast('保存失败', 'error');
+      }
+    }
+  },
+
+  isAvailable() {
+    try {
+      const key = '__storage_test__';
+      localStorage.setItem(key, '1');
+      localStorage.removeItem(key);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+};
+
+// ============================================================
+// TIME CALCULATION ENGINE
+// ============================================================
+function toMinutes(timeStr) {
+  if (!timeStr) return null;
+  const parts = timeStr.split(':');
+  if (parts.length < 2) return null;
+  return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+}
+
+function dailyHours(clockIn, clockOut) {
+  const inMin = toMinutes(clockIn);
+  const outMin = toMinutes(clockOut);
+  if (inMin === null || outMin === null) return null;
+  let diff = outMin - inMin;
+  if (diff <= 0) diff += 1440;
+  return Math.round((diff / 60) * 100) / 100;
+}
+
+function formatHours(hours) {
+  if (hours === null) return '--';
+  return hours.toFixed(2) + 'h';
+}
+
+function formatHoursHM(hours) {
+  if (hours === null) return '--';
+  const h = Math.floor(hours);
+  const m = Math.round((hours - h) * 60);
+  return m > 0 ? h + 'h ' + m + 'm' : h + 'h';
+}
+
+function formatDateKey(year, month, day) {
+  return year + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+}
+
+function todayKey() {
+  const d = new Date();
+  return formatDateKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+}
+
+function monthlyStats(data, year, month) {
+  const daysInMonth = new Date(year, month, 0).getDate();
+  let totalHours = 0;
+  let workedDays = 0;
+  let completeDays = 0;
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const key = formatDateKey(year, month, day);
+    const rec = data.records[key];
+    if (!rec || !rec.clockIn || !rec.clockOut) continue;
+    const hours = dailyHours(rec.clockIn, rec.clockOut);
+    if (hours !== null) {
+      totalHours += hours;
+      workedDays++;
+      if (hours >= data.settings.targetHoursPerDay) completeDays++;
+    }
+  }
+
+  return {
+    totalHours: Math.round(totalHours * 100) / 100,
+    workedDays,
+    completeDays,
+    avgHours: workedDays > 0 ? Math.round((totalHours / workedDays) * 100) / 100 : 0,
+    daysInMonth
+  };
+}
+
+// ============================================================
+// MODAL CONTROLLER
+// ============================================================
+const Modal = {
+  _current: null,
+
+  open(id) {
+    this.close();
+    const el = document.getElementById('modal-' + id);
+    if (el) { el.classList.add('active'); this._current = id; }
+  },
+
+  close() {
+    if (this._current) {
+      const el = document.getElementById('modal-' + this._current);
+      if (el) el.classList.remove('active');
+      this._current = null;
+    }
+  },
+
+  get current() { return this._current; }
+};
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, type) {
+  type = type || 'info';
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast toast--' + type;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(function() {
+    toast.style.opacity = '0';
+    toast.style.transition = 'opacity 0.3s';
+    setTimeout(function() { toast.remove(); }, 300);
+  }, 2800);
+}
+
+// ============================================================
+// RENDERER
+// ============================================================
+function renderAll(year, month) {
+  const data = Storage.load();
+  renderSummaryCards(data, year, month);
+  renderCalendarGrid(data, year, month);
+  updateStorageInfo();
+}
+
+function renderSummaryCards(data, year, month) {
+  const stats = monthlyStats(data, year, month);
+  document.getElementById('stat-days').textContent = stats.workedDays + ' 天';
+  document.getElementById('stat-total-days').textContent = '本月共 ' + stats.daysInMonth + ' 天';
+  document.getElementById('stat-total').textContent = stats.totalHours + 'h';
+  document.getElementById('stat-complete').textContent = '满勤 ' + stats.completeDays + ' 天';
+  document.getElementById('stat-avg').textContent = stats.avgHours + 'h';
+  document.getElementById('stat-target').textContent = '目标 ' + data.settings.targetHoursPerDay + 'h/天';
+
+  const todayRec = data.records[todayKey()];
+  const todayEl = document.getElementById('stat-today');
+  const todayDetail = document.getElementById('stat-today-detail');
+  if (todayRec && todayRec.clockIn && todayRec.clockOut) {
+    const h = dailyHours(todayRec.clockIn, todayRec.clockOut);
+    todayEl.textContent = h !== null ? formatHours(h) : '未完成';
+    todayEl.style.color = h !== null && h >= data.settings.targetHoursPerDay ? 'var(--success)' : 'var(--warning)';
+    todayDetail.textContent = todayRec.clockIn + ' - ' + todayRec.clockOut;
+  } else if (todayRec && todayRec.clockIn) {
+    todayEl.textContent = '已打卡上班';
+    todayEl.style.color = 'var(--warning)';
+    todayDetail.textContent = todayRec.clockIn + ' - 待下班';
+  } else {
+    todayEl.textContent = '尚未打卡';
+    todayEl.style.color = 'var(--text-muted)';
+    todayDetail.textContent = '';
+  }
+
+  document.getElementById('month-label').textContent = year + '年 ' + String(month).padStart(2, '0') + '月';
+}
+
+function renderCalendarGrid(data, year, month) {
+  const grid = document.getElementById('calendar-grid');
+  const emptyState = document.getElementById('empty-state');
+  grid.innerHTML = '';
+
+  const firstDay = new Date(year, month - 1, 1).getDay();
+  const adjustedFirstDay = firstDay === 0 ? 6 : firstDay - 1;
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const today = new Date();
+  const todayDateKey = formatDateKey(today.getFullYear(), today.getMonth() + 1, today.getDate());
+  const settings = data.settings;
+  const isWorkDay = function(day) { return settings.workDays.includes(day); };
+  const weekendDays = [6, 0];
+
+  // Empty cells before first day
+  for (let i = 0; i < adjustedFirstDay; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'calendar-cell calendar-cell--empty';
+    grid.appendChild(cell);
+  }
+
+  let hasAnyRecord = false;
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateKey = formatDateKey(year, month, day);
+    const rec = data.records[dateKey];
+    if (rec) hasAnyRecord = true;
+
+    const cell = document.createElement('div');
+    cell.className = 'calendar-cell';
+    cell.dataset.date = dateKey;
+
+    const dateObj = new Date(year, month - 1, day);
+    const dow = dateObj.getDay();
+    const isToday = dateKey === todayDateKey;
+    const isWeekend = weekendDays.includes(dow);
+
+    let statusClass = 'calendar-cell--empty';
+    let hoursDisplay = '';
+    let timesDisplay = '';
+
+    if (rec) {
+      const hours = dailyHours(rec.clockIn, rec.clockOut);
+      if (hours !== null) {
+        hoursDisplay = formatHours(hours);
+        const target = settings.targetHoursPerDay;
+        if (!isWorkDay(dow) && hours > 0) {
+          statusClass = 'calendar-cell--partial';
+        } else if (hours >= target) {
+          statusClass = 'calendar-cell--full';
+        } else {
+          statusClass = 'calendar-cell--partial';
+        }
+      } else {
+        hoursDisplay = '未完成';
+        statusClass = 'calendar-cell--incomplete';
+      }
+      timesDisplay = (rec.clockIn || '--') + ' / ' + (rec.clockOut || '--');
+    } else if (isWeekend && !isWorkDay(dow)) {
+      statusClass = 'calendar-cell--off';
+    }
+
+    if (isToday) cell.classList.add('calendar-cell--today');
+    cell.classList.add(statusClass);
+
+    cell.innerHTML =
+      '<span class="cell__date">' + day + '</span>' +
+      '<span class="cell__hours">' + hoursDisplay + '</span>' +
+      (timesDisplay ? '<span class="cell__times">' + timesDisplay + '</span>' : '');
+
+    cell.addEventListener('click', function() { openDayDetail(dateKey); });
+    grid.appendChild(cell);
+  }
+
+  emptyState.style.display = hasAnyRecord ? 'none' : 'block';
+}
+
+function updateStorageInfo() {
+  const avail = Storage.isAvailable();
+  const el = document.getElementById('storage-info');
+  if (!avail) {
+    el.textContent = '内存模式（无痕浏览）';
+    el.style.color = 'var(--warning)';
+  } else {
+    const data = Storage.load();
+    const count = Object.keys(data.records).length;
+    el.textContent = '本地存储 · ' + count + ' 条记录';
+    el.style.color = '';
+  }
+}
+
+// ============================================================
+// DAY DETAIL MODAL
+// ============================================================
+function openDayDetail(dateKey) {
+  const data = Storage.load();
+  const rec = data.records[dateKey];
+  document.getElementById('detail-date').textContent = dateKey;
+  document.getElementById('detail-clockin').textContent = (rec && rec.clockIn) ? rec.clockIn : '--';
+  document.getElementById('detail-clockout').textContent = (rec && rec.clockOut) ? rec.clockOut : '--';
+  document.getElementById('detail-hours').textContent = (rec && rec.clockIn && rec.clockOut) ? formatHoursHM(dailyHours(rec.clockIn, rec.clockOut)) : '--';
+  document.getElementById('detail-source').textContent = (rec && rec.source === 'ocr') ? '截图识别' : ((rec && rec.source === 'manual') ? '手动录入' : '--');
+  document.getElementById('detail-notes').textContent = (rec && rec.notes) || '--';
+  document.getElementById('modal-day-title').textContent = dateKey + ' 考勤详情';
+
+  document.getElementById('btn-delete-day').onclick = function() {
+    if (!confirm('确认删除 ' + dateKey + ' 的考勤记录？')) return;
+    const d = Storage.load();
+    delete d.records[dateKey];
+    Storage.save(d);
+    Modal.close();
+    renderAll(currentYear, currentMonth);
+    showToast('已删除', 'info');
+  };
+
+  document.getElementById('btn-edit-day').onclick = function() {
+    Modal.close();
+    openManualEntry(dateKey);
+  };
+
+  Modal.open('day');
+}
+
+// ============================================================
+// MANUAL ENTRY MODAL
+// ============================================================
+function openManualEntry(dateKey) {
+  dateKey = dateKey || todayKey();
+  const data = Storage.load();
+  const rec = data.records[dateKey];
+
+  document.getElementById('input-date').value = dateKey;
+  document.getElementById('input-clockin').value = (rec && rec.clockIn) || '';
+  document.getElementById('input-clockout').value = (rec && rec.clockOut) || '';
+  document.getElementById('input-notes').value = (rec && rec.notes) || '';
+  document.getElementById('input-edit-date').value = dateKey;
+  document.getElementById('modal-manual-title').textContent = (rec && (rec.clockIn || rec.clockOut)) ? '编辑考勤记录' : '手动录入考勤';
+
+  Modal.open('manual');
+}
+
+document.getElementById('btn-manual-entry').addEventListener('click', function() {
+  openManualEntry(null);
+});
+
+document.getElementById('quick-fill-now').addEventListener('click', function() {
+  document.getElementById('input-date').value = todayKey();
+  document.getElementById('input-clockin').value = '09:00';
+  document.getElementById('input-clockout').value = '19:00';
+  document.getElementById('input-edit-date').value = todayKey();
+});
+
+document.getElementById('quick-fill-yesterday').addEventListener('click', function() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  const yk = formatDateKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  document.getElementById('input-date').value = yk;
+  document.getElementById('input-clockin').value = '09:00';
+  document.getElementById('input-clockout').value = '19:00';
+  document.getElementById('input-edit-date').value = yk;
+});
+
+document.getElementById('btn-save-manual').addEventListener('click', function() {
+  const dateKey = document.getElementById('input-edit-date').value || document.getElementById('input-date').value;
+  const clockIn = document.getElementById('input-clockin').value;
+  const clockOut = document.getElementById('input-clockout').value;
+  const notes = document.getElementById('input-notes').value.trim();
+
+  if (!dateKey) { showToast('请选择日期', 'error'); return; }
+  if (!clockIn && !clockOut) { showToast('请至少填写上班或下班时间', 'error'); return; }
+
+  // Validate
+  if (clockIn && clockOut) {
+    const inMin = toMinutes(clockIn);
+    const outMin = toMinutes(clockOut);
+    if (outMin <= inMin) {
+      if (!confirm('下班时间早于或等于上班时间，是否仍要保存？（可能为跨夜班次）')) return;
+    }
+  }
+
+  const data = Storage.load();
+  const now = new Date().toISOString();
+  const existing = data.records[dateKey];
+
+  data.records[dateKey] = {
+    clockIn: clockIn || '',
+    clockOut: clockOut || '',
+    source: 'manual',
+    notes: notes,
+    createdAt: (existing && existing.createdAt) || now,
+    updatedAt: now
+  };
+
+  Storage.save(data);
+  Modal.close();
+  renderAll(currentYear, currentMonth);
+  showToast('保存成功', 'success');
+});
+
+// ============================================================
+// OCR: IMAGE PREPROCESSING
+// ============================================================
+function preprocessImage(img) {
+  const canvas = document.createElement('canvas');
+  canvas.width = img.width * 2;
+  canvas.height = img.height * 2;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const pixels = imageData.data;
+
+  // Histogram
+  const histogram = new Array(256).fill(0);
+  for (let i = 0; i < pixels.length; i += 4) {
+    const gray = Math.round(0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2]);
+    histogram[gray]++;
+  }
+
+  // Find percentiles
+  const total = canvas.width * canvas.height;
+  let lowThresh = 0, highThresh = 255;
+  let cumulative = 0;
+  for (let i = 0; i < 256; i++) {
+    cumulative += histogram[i];
+    if (cumulative < total * 0.05) lowThresh = i;
+    if (cumulative < total * 0.95) highThresh = i;
+  }
+
+  const range = highThresh - lowThresh || 1;
+
+  // Apply stretch + binarize
+  for (let i = 0; i < pixels.length; i += 4) {
+    const gray = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+    let stretched = ((gray - lowThresh) / range) * 255;
+    stretched = Math.max(0, Math.min(255, stretched));
+    const binary = stretched > 128 ? 255 : 0;
+    pixels[i] = pixels[i + 1] = pixels[i + 2] = binary;
+  }
+  ctx.putImageData(imageData, 0, 0);
+  return canvas;
+}
+
+// ============================================================
+// OCR: TEXT PARSING
+// ============================================================
+const CLOCK_IN_LABELS = ['上班打卡', '上班', '签到', '上班时间', '签到时间', '签到打卡'];
+const CLOCK_OUT_LABELS = ['下班打卡', '下班', '签退', '下班时间', '签退时间', '签退打卡'];
+const PM_INDICATORS = ['下午', 'PM', 'pm', '晚上'];
+
+function extractDate(text) {
+  const patterns = [
+    /(\d{4})\s*[年\-/.]\s*(\d{1,2})\s*[月\-/.]\s*(\d{1,2})\s*日?/,
+    /(\d{4})\s*[年\-/.]\s*(\d{1,2})\s*[月\-/.]\s*(\d{1,2})/,
+    /(\d{2})\s*[年\-/.]\s*(\d{1,2})\s*[月\-/.]\s*(\d{1,2})\s*日?/,
+    /(\d{4})-(\d{1,2})-(\d{1,2})/
+  ];
+  for (const p of patterns) {
+    const m = text.match(p);
+    if (m) {
+      let year = parseInt(m[1]);
+      if (year < 100) year += 2000;
+      return formatDateKey(year, parseInt(m[2]), parseInt(m[3]));
+    }
+  }
+  return null;
+}
+
+function extractTimeCandidates(text) {
+  const times = [];
+  const hhmmPattern = /(\d{1,2}):(\d{2})/g;
+  let match;
+  while ((match = hhmmPattern.exec(text)) !== null) {
+    const rawHour = parseInt(match[1]);
+    const minute = parseInt(match[2]);
+    if (rawHour > 23) continue;
+    const context = text.substring(Math.max(0, match.index - 15), match.index + 20);
+    times.push({ hour: rawHour, minute: minute, raw: match[0], index: match.index, context: context });
+  }
+
+  const cnPattern = /(\d{1,2})\s*时\s*(\d{1,2})\s*分/g;
+  while ((match = cnPattern.exec(text)) !== null) {
+    const rawHour = parseInt(match[1]);
+    const minute = parseInt(match[2]);
+    if (rawHour > 23) continue;
+    const context = text.substring(Math.max(0, match.index - 15), match.index + 20);
+    const raw = String(rawHour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
+    times.push({ hour: rawHour, minute: minute, raw: raw, index: match.index, context: context });
+  }
+
+  return times;
+}
+
+function normalize24h(timeObj) {
+  let hour = timeObj.hour;
+  const ctx = timeObj.context;
+  // Check for PM indicators
+  const hasPM = PM_INDICATORS.some(function(i) { return ctx.includes(i); });
+  // Check for AM
+  const hasAM = ctx.includes('上午') || ctx.includes('AM') || ctx.includes('am');
+
+  if (hasPM && hour < 12) hour += 12;
+  if (hasAM && hour === 12) hour = 0;
+  // Heuristic: if hour <= 12 and appears after a clock-out label, treat as PM
+  if (hour <= 12 && !hasAM && !hasPM) {
+    const isNearClockOut = CLOCK_OUT_LABELS.some(function(l) { return ctx.includes(l); });
+    if (isNearClockOut) {
+      // Check if there's a later time that's definitely PM clock-out
+      // If this is the only/last time, might be PM
+      // We'll use a simple heuristic: if in context of "下班" and hour < 12, likely PM
+      if (hour < 9) hour += 12; // 5:30下班 -> most likely 17:30
+    }
+  }
+  return String(hour).padStart(2, '0') + ':' + String(timeObj.minute).padStart(2, '0');
+}
+
+function classifyTimes(timeCandidates) {
+  if (timeCandidates.length === 0) return { clockIn: null, clockOut: null };
+
+  const scored = timeCandidates.map(function(t) {
+    let inScore = 0, outScore = 0;
+    for (const label of CLOCK_IN_LABELS) {
+      const idx = t.context.indexOf(label);
+      if (idx !== -1) inScore = Math.max(inScore, 20 - Math.abs(idx - 10));
+    }
+    for (const label of CLOCK_OUT_LABELS) {
+      const idx = t.context.indexOf(label);
+      if (idx !== -1) outScore = Math.max(outScore, 20 - Math.abs(idx - 10));
+    }
+    return { time: t, inScore: inScore, outScore: outScore };
+  });
+
+  if (scored.length === 1) {
+    const t = scored[0];
+    const ctx = t.time.context;
+    const isIn = CLOCK_IN_LABELS.some(function(l) { return ctx.includes(l); });
+    const isOut = CLOCK_OUT_LABELS.some(function(l) { return ctx.includes(l); });
+    if (isIn && !isOut) return { clockIn: normalize24h(t.time), clockOut: null };
+    if (isOut && !isIn) return { clockIn: null, clockOut: normalize24h(t.time) };
+    return { clockIn: normalize24h(t.time), clockOut: null };
+  }
+
+  // Sort by index in text
+  scored.sort(function(a, b) { return a.time.index - b.time.index; });
+
+  let bestIn = null, bestOut = null;
+  let bestInScore = -1, bestOutScore = -1;
+
+  scored.forEach(function(s) {
+    if (s.inScore > bestInScore) { bestInScore = s.inScore; bestIn = s; }
+    if (s.outScore > bestOutScore) { bestOutScore = s.outScore; bestOut = s; }
+  });
+
+  // If no label clues, use position: first = clock-in, last = clock-out
+  const clockInTime = (bestInScore > 0 && bestIn) ? bestIn : scored[0];
+  let clockOutTime = (bestOutScore > 0 && bestOut) ? bestOut : null;
+
+  // Only use last time as clock-out if there are at least 2 distinct times
+  if (!clockOutTime && scored.length >= 2) {
+    clockOutTime = scored[scored.length - 1];
+  }
+
+  return {
+    clockIn: normalize24h(clockInTime.time),
+    clockOut: clockOutTime ? normalize24h(clockOutTime.time) : null
+  };
+}
+
+function parseOCRText(text) {
+  const date = extractDate(text) || todayKey();
+  const timeCandidates = extractTimeCandidates(text);
+  const classified = classifyTimes(timeCandidates);
+  return {
+    date: date,
+    clockIn: classified.clockIn,
+    clockOut: classified.clockOut
+  };
+}
+
+// ============================================================
+// OCR: TESSERACT INTEGRATION
+// ============================================================
+async function initOCRWorker() {
+  if (ocrWorker) return ocrWorker;
+  updateOCRProgress(0, '正在加载 OCR 引擎...');
+  ocrWorker = await Tesseract.createWorker('chi_sim', 1, {
+    logger: function(m) {
+      if (m.status === 'recognizing text') {
+        updateOCRProgress(Math.round(m.progress * 80) + 10, '正在识别文字...');
+      } else if (m.status === 'loading tesseract core') {
+        updateOCRProgress(Math.round(m.progress * 5), '加载核心引擎...');
+      } else if (m.status === 'initializing tesseract') {
+        updateOCRProgress(5, '初始化引擎...');
+      } else if (m.status === 'loading language traineddata') {
+        updateOCRProgress(Math.round(m.progress * 5) + 5, '加载中文语言包...');
+      }
+    }
+  });
+  return ocrWorker;
+}
+
+function updateOCRProgress(pct, label) {
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = (label || '处理中...') + ' ' + pct + '%';
+}
+
+async function processImage(img) {
+  const ocrProgress = document.getElementById('ocr-progress');
+  const ocrReview = document.getElementById('ocr-review');
+  const saveBtn = document.getElementById('btn-save-ocr');
+  const retryBtn = document.getElementById('btn-ocr-retry');
+
+  ocrReview.classList.remove('active');
+  saveBtn.style.display = 'none';
+  retryBtn.style.display = 'none';
+  ocrProgress.classList.add('active');
+
+  try {
+    // Preprocess
+    updateOCRProgress(8, '预处理图片...');
+    const processed = preprocessImage(img);
+
+    // OCR
+    const worker = await initOCRWorker();
+    const result = await worker.recognize(processed);
+    const text = result.data.text;
+    const confidence = Math.round(result.data.confidence);
+
+    updateOCRProgress(100, '识别完成');
+    setTimeout(function() { ocrProgress.classList.remove('active'); }, 800);
+
+    // Parse
+    const parsed = parseOCRText(text);
+    ocrResult = parsed;
+
+    // Show review
+    document.getElementById('ocr-date').value = parsed.date;
+    document.getElementById('ocr-clockin').value = parsed.clockIn || '';
+    document.getElementById('ocr-clockout').value = parsed.clockOut || '';
+    document.getElementById('ocr-confidence').textContent = '(置信度 ' + confidence + '%)';
+    document.getElementById('ocr-date-status').textContent = parsed.date ? '✅' : '⚠️';
+    document.getElementById('ocr-clockin-status').textContent = parsed.clockIn ? '✅' : '⚠️';
+    document.getElementById('ocr-clockout-status').textContent = parsed.clockOut ? '✅' : '⚠️';
+    document.getElementById('ocr-raw-text').textContent = text;
+
+    ocrReview.classList.add('active');
+    saveBtn.style.display = '';
+    retryBtn.style.display = '';
+
+    if (!parsed.clockIn && !parsed.clockOut) {
+      showToast('未能自动识别到打卡时间，请查看原始文本手动填写', 'error');
+    } else if (!parsed.clockIn || !parsed.clockOut) {
+      showToast('部分识别成功，请检查并补充缺失信息', 'info');
+    } else {
+      showToast('识别成功，请确认结果', 'success');
+    }
+  } catch (err) {
+    ocrProgress.classList.remove('active');
+    showToast('OCR 识别失败: ' + (err.message || '未知错误'), 'error');
+    console.error('OCR error:', err);
+    // Still show raw review with empty fields
+    document.getElementById('ocr-date').value = todayKey();
+    document.getElementById('ocr-clockin').value = '';
+    document.getElementById('ocr-clockout').value = '';
+    document.getElementById('ocr-confidence').textContent = '(识别失败)';
+    document.getElementById('ocr-date-status').textContent = '⚠️';
+    document.getElementById('ocr-clockin-status').textContent = '⚠️';
+    document.getElementById('ocr-clockout-status').textContent = '⚠️';
+    document.getElementById('ocr-raw-text').textContent = 'OCR引擎加载失败，请检查网络连接后重试';
+    ocrReview.classList.add('active');
+    saveBtn.style.display = '';
+    retryBtn.style.display = '';
+  }
+}
+
+// ============================================================
+// OCR: UPLOAD MODAL
+// ============================================================
+document.getElementById('btn-upload-screenshot').addEventListener('click', function() {
+  resetOCRModal();
+  Modal.open('upload');
+});
+
+function resetOCRModal() {
+  document.getElementById('ocr-progress').classList.remove('active');
+  document.getElementById('ocr-review').classList.remove('active');
+  document.getElementById('btn-save-ocr').style.display = 'none';
+  document.getElementById('btn-ocr-retry').style.display = 'none';
+  document.getElementById('upload-file-input').value = '';
+  ocrResult = null;
+  updateOCRProgress(0, '准备中...');
+}
+
+const uploadZone = document.getElementById('upload-zone');
+const fileInput = document.getElementById('upload-file-input');
+
+uploadZone.addEventListener('click', function() { fileInput.click(); });
+
+fileInput.addEventListener('change', function() {
+  if (fileInput.files && fileInput.files[0]) {
+    loadImageFromFile(fileInput.files[0]);
+  }
+});
+
+uploadZone.addEventListener('dragover', function(e) {
+  e.preventDefault();
+  uploadZone.classList.add('drag-over');
+});
+
+uploadZone.addEventListener('dragleave', function() {
+  uploadZone.classList.remove('drag-over');
+});
+
+uploadZone.addEventListener('drop', function(e) {
+  e.preventDefault();
+  uploadZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    loadImageFromFile(file);
+  }
+});
+
+document.addEventListener('paste', function(e) {
+  if (Modal.current !== 'upload') return;
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].type.startsWith('image/')) {
+      loadImageFromFile(items[i].getAsFile());
+      break;
+    }
+  }
+});
+
+function loadImageFromFile(file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() { processImage(img); };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+document.getElementById('btn-ocr-retry').addEventListener('click', function() {
+  resetOCRModal();
+});
+
+document.getElementById('btn-save-ocr').addEventListener('click', function() {
+  const dateKey = document.getElementById('ocr-date').value;
+  const clockIn = document.getElementById('ocr-clockin').value;
+  const clockOut = document.getElementById('ocr-clockout').value;
+
+  if (!dateKey) { showToast('请选择日期', 'error'); return; }
+  if (!clockIn && !clockOut) { showToast('请至少填写上班或下班时间', 'error'); return; }
+
+  const data = Storage.load();
+  const now = new Date().toISOString();
+  const existing = data.records[dateKey];
+
+  data.records[dateKey] = {
+    clockIn: clockIn || '',
+    clockOut: clockOut || '',
+    source: 'ocr',
+    notes: '',
+    createdAt: (existing && existing.createdAt) || now,
+    updatedAt: now
+  };
+
+  Storage.save(data);
+  Modal.close();
+  resetOCRModal();
+  renderAll(currentYear, currentMonth);
+  showToast('保存成功', 'success');
+});
+
+// ============================================================
+// SETTINGS
+// ============================================================
+document.getElementById('btn-settings').addEventListener('click', function() {
+  const data = Storage.load();
+  document.getElementById('setting-target-hours').value = data.settings.targetHoursPerDay;
+
+  const toggles = document.getElementById('workday-toggles').querySelectorAll('.workday-toggle');
+  toggles.forEach(function(btn) {
+    const day = parseInt(btn.dataset.day);
+    if (data.settings.workDays.includes(day)) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+
+  Modal.open('settings');
+});
+
+document.getElementById('workday-toggles').addEventListener('click', function(e) {
+  if (e.target.classList.contains('workday-toggle')) {
+    e.target.classList.toggle('active');
+  }
+});
+
+document.getElementById('btn-save-settings').addEventListener('click', function() {
+  const data = Storage.load();
+  const targetHours = parseFloat(document.getElementById('setting-target-hours').value);
+  if (isNaN(targetHours) || targetHours < 1 || targetHours > 16) {
+    showToast('目标工时需在 1~16 之间', 'error');
+    return;
+  }
+
+  const toggles = document.getElementById('workday-toggles').querySelectorAll('.workday-toggle');
+  const workDays = [];
+  toggles.forEach(function(btn) {
+    if (btn.classList.contains('active')) {
+      workDays.push(parseInt(btn.dataset.day));
+    }
+  });
+
+  if (workDays.length === 0) {
+    showToast('请至少选择一个工作日', 'error');
+    return;
+  }
+
+  data.settings.targetHoursPerDay = targetHours;
+  data.settings.workDays = workDays;
+  Storage.save(data);
+  Modal.close();
+  renderAll(currentYear, currentMonth);
+  showToast('设置已保存', 'success');
+});
+
+// ============================================================
+// DATA EXPORT / IMPORT
+// ============================================================
+document.getElementById('btn-export').addEventListener('click', function() {
+  const data = Storage.load();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'attendance_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('数据已导出', 'success');
+});
+
+document.getElementById('btn-import').addEventListener('click', function() {
+  document.getElementById('import-file-input').click();
+});
+
+document.getElementById('import-file-input').addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.records) throw new Error('格式错误');
+      Storage.save(data);
+      renderAll(currentYear, currentMonth);
+      showToast('数据导入成功', 'success');
+    } catch (err) {
+      showToast('导入失败：文件格式不正确', 'error');
+    }
+  };
+  reader.readAsText(file);
+  this.value = '';
+});
+
+document.getElementById('btn-clear-data').addEventListener('click', function() {
+  if (!confirm('确认清空所有考勤记录？此操作不可恢复。\n\n建议先导出数据备份。')) return;
+  if (!confirm('再次确认：真的要清空所有数据吗？')) return;
+  const data = Storage.load();
+  data.records = {};
+  Storage.save(data);
+  renderAll(currentYear, currentMonth);
+  showToast('所有数据已清空', 'info');
+});
+
+// ============================================================
+// MONTH NAVIGATION
+// ============================================================
+document.getElementById('btn-prev-month').addEventListener('click', function() {
+  currentMonth--;
+  if (currentMonth < 1) { currentMonth = 12; currentYear--; }
+  renderAll(currentYear, currentMonth);
+});
+
+document.getElementById('btn-next-month').addEventListener('click', function() {
+  currentMonth++;
+  if (currentMonth > 12) { currentMonth = 1; currentYear++; }
+  renderAll(currentYear, currentMonth);
+});
+
+document.getElementById('btn-today').addEventListener('click', function() {
+  const now = new Date();
+  currentYear = now.getFullYear();
+  currentMonth = now.getMonth() + 1;
+  renderAll(currentYear, currentMonth);
+});
+
+// ============================================================
+// GLOBAL EVENTS
+// ============================================================
+document.addEventListener('click', function(e) {
+  if (e.target.dataset.close !== undefined) {
+    Modal.close();
+  }
+  // Close modal on overlay click
+  if (e.target.classList.contains('modal-overlay') && e.target.classList.contains('active')) {
+    Modal.close();
+  }
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    if (Modal.current) { Modal.close(); return; }
+  }
+  if (e.ctrlKey && e.key === 'n') {
+    e.preventDefault();
+    openManualEntry(null);
+  }
+  if (e.ctrlKey && e.key === 'u') {
+    e.preventDefault();
+    resetOCRModal();
+    Modal.open('upload');
+  }
+});
+
+// Cross-tab sync
+window.addEventListener('storage', function(e) {
+  if (e.key === STORAGE_KEY) {
+    renderAll(currentYear, currentMonth);
+    showToast('数据已在其他标签页更新', 'info');
+  }
+});
+
+// Clean up OCR worker on unload
+window.addEventListener('beforeunload', function() {
+  if (ocrWorker) {
+    try { ocrWorker.terminate(); } catch(e) {}
+  }
+});
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+(function main() {
+  if (!Storage.isAvailable()) {
+    showToast('浏览器不支持本地存储，数据将在刷新后丢失', 'error');
+  }
+
+  const now = new Date();
+  currentYear = now.getFullYear();
+  currentMonth = now.getMonth() + 1;
+
+  renderAll(currentYear, currentMonth);
+
+  // Check if Tesseract loaded
+  if (typeof Tesseract === 'undefined') {
+    console.warn('Tesseract.js not loaded from CDN, OCR feature will be unavailable');
+    document.getElementById('btn-upload-screenshot').title = 'OCR 引擎未加载，请检查网络连接';
+  }
+})();
+</script>
+</body>
+</html>
