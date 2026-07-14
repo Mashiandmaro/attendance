@@ -11,34 +11,44 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='15' y='22' width='70' height='70' rx='10' fill='%234F46E5'/><rect x='15' y='22' width='70' height='18' rx='4' fill='%23818CF8'/><line x1='30' y1='8' x2='30' y2='30' stroke='%234F46E5' stroke-width='6' stroke-linecap='round'/><line x1='70' y1='8' x2='70' y2='30' stroke='%234F46E5' stroke-width='6' stroke-linecap='round'/><text x='50' y='68' text-anchor='middle' font-size='28' font-weight='bold' fill='white'>考勤</text></svg>">
 <style>
 :root {
-  --primary: #4F46E5;
-  --primary-light: #818CF8;
-  --primary-dark: #3730A3;
-  --primary-bg: #EEF2FF;
-  --success: #10B981;
-  --success-bg: #D1FAE5;
-  --success-text: #065F46;
-  --warning: #F59E0B;
-  --warning-bg: #FEF3C7;
-  --warning-text: #92400E;
-  --danger: #EF4444;
-  --danger-bg: #FEE2E2;
-  --danger-text: #991B1B;
-  --bg: #F3F4F6;
-  --surface: #FFFFFF;
-  --border: #E5E7EB;
-  --text: #111827;
-  --text-secondary: #6B7280;
-  --text-muted: #9CA3AF;
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  --primary: #6366f1;
+  --primary-light: #a5b4fc;
+  --primary-dark: #4f46e5;
+  --primary-bg: #eef2ff;
+  --primary-soft: #f5f3ff;
+  --success: #10b981;
+  --success-bg: #ecfdf5;
+  --success-text: #065f46;
+  --success-border: #a7f3d0;
+  --warning: #f59e0b;
+  --warning-bg: #fffbeb;
+  --warning-text: #92400e;
+  --warning-border: #fde68a;
+  --danger: #ef4444;
+  --danger-bg: #fef2f2;
+  --danger-text: #991b1b;
+  --danger-border: #fecaca;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-hover: #f1f5f9;
+  --border: #e2e8f0;
+  --border-light: #f1f5f9;
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
   --radius-lg: 16px;
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
-  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.04);
+  --radius-xl: 20px;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.06), 0 2px 4px -2px rgba(0,0,0,0.04);
+  --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.04);
+  --shadow-xl: 0 20px 40px -8px rgba(0,0,0,0.1);
   --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-mono: 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
-  --transition: 200ms ease;
+  --font-mono: 'SF Mono', 'Cascadia Code', 'JetBrains Mono', 'Consolas', monospace;
+  --transition: 180ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -48,14 +58,16 @@ body {
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
-  line-height: 1.5;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.01em;
 }
 
 .app-container {
-  max-width: 960px;
+  max-width: 980px;
   margin: 0 auto;
-  padding: 24px 16px 48px;
+  padding: 28px 20px 56px;
 }
 
 /* Header */
@@ -63,45 +75,53 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 0;
-  margin-bottom: 24px;
+  padding: 12px 0 24px;
+  margin-bottom: 4px;
 }
 .app-title {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-weight: 700;
   color: var(--text);
+  letter-spacing: -0.02em;
 }
-.app-title svg { width: 32px; height: 32px; color: var(--primary); }
+.app-title svg { width: 30px; height: 30px; color: var(--primary); }
 .month-nav {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 4px;
+  box-shadow: var(--shadow-xs);
 }
 .month-nav button {
-  width: 36px; height: 36px;
-  border: 1px solid var(--border);
+  width: 34px; height: 34px;
+  border: none;
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: transparent;
   cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.1rem;
-  color: var(--text);
+  font-size: 1.15rem;
+  color: var(--text-secondary);
   transition: var(--transition);
 }
-.month-nav button:hover { background: var(--primary-bg); border-color: var(--primary-light); }
+.month-nav button:hover { background: var(--primary-bg); color: var(--primary); }
 .month-nav .month-label {
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   font-weight: 600;
-  min-width: 140px;
+  min-width: 130px;
   text-align: center;
   color: var(--text);
+  user-select: none;
 }
 .btn-today {
-  font-size: 0.8rem;
-  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
@@ -109,321 +129,479 @@ body {
   color: var(--primary);
   transition: var(--transition);
   white-space: nowrap;
+  box-shadow: var(--shadow-xs);
 }
-.btn-today:hover { background: var(--primary-bg); }
+.btn-today:hover { background: var(--primary-bg); border-color: var(--primary-light); }
 
 /* Summary Cards */
 .summary-section {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: 10px;
+  margin-bottom: 22px;
 }
 .summary-card {
   background: var(--surface);
   border-radius: var(--radius-md);
-  padding: 16px;
+  padding: 18px 16px;
   border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.summary-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--border);
+  border-radius: 0 0 var(--radius-xs) var(--radius-xs);
+}
+.summary-card:hover {
   box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
 }
 .summary-card__label {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--text-muted);
-  margin-bottom: 4px;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 .summary-card__value {
-  font-size: 1.5rem;
+  font-size: 1.6rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 .summary-card__sub {
-  font-size: 0.75rem;
+  font-size: 0.73rem;
   color: var(--text-muted);
-  margin-top: 2px;
+  margin-top: 6px;
+  font-weight: 500;
 }
-.summary-card--today { border-left: 3px solid var(--primary); }
+.summary-card--today { border-color: var(--primary-light); }
+.summary-card--today::before { background: var(--primary); }
+#card-remaining { border-color: var(--warning-border); }
+#card-remaining::before { background: var(--warning); }
 
 /* Action Bar */
 .action-bar {
   display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
+  gap: 8px;
+  margin-bottom: 22px;
   flex-wrap: wrap;
 }
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 10px 18px;
+  gap: 7px;
+  padding: 10px 20px;
   border: none;
   border-radius: var(--radius-sm);
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: 0.875rem;
+  font-weight: 600;
   cursor: pointer;
   transition: var(--transition);
   font-family: var(--font);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
-.btn-primary { background: var(--primary); color: #fff; }
-.btn-primary:hover { background: var(--primary-dark); }
-.btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-.btn-secondary:hover { background: var(--bg); }
-.btn-danger { background: var(--danger); color: #fff; }
-.btn-danger:hover { opacity: 0.9; }
-.btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(99,102,241,0.25), 0 1px 2px rgba(99,102,241,0.15);
+}
+.btn-primary:hover { background: var(--primary-dark); box-shadow: 0 4px 8px rgba(99,102,241,0.3); }
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+}
+.btn-secondary:hover { background: var(--surface-hover); border-color: #cbd5e1; color: var(--text); }
+.btn-danger { background: var(--danger); color: #fff; box-shadow: 0 1px 3px rgba(239,68,68,0.25); }
+.btn-danger:hover { background: #dc2626; box-shadow: 0 4px 8px rgba(239,68,68,0.3); }
+.btn-sm { padding: 7px 14px; font-size: 0.8rem; font-weight: 500; }
 
 /* Calendar */
-.calendar-section { margin-bottom: 24px; }
+.calendar-section {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  padding: 20px;
+  box-shadow: var(--shadow-xs);
+  margin-bottom: 24px;
+}
 .calendar-weekdays {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
-  margin-bottom: 4px;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-light);
 }
 .calendar-weekday {
   text-align: center;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-muted);
-  padding: 8px 0;
+  padding: 4px 0;
+  letter-spacing: 0.02em;
 }
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  gap: 6px;
 }
 .calendar-cell {
-  aspect-ratio: 1.2;
+  aspect-ratio: 1 / 1.05;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  padding: 6px 8px;
+  padding: 6px;
   cursor: pointer;
-  transition: var(--transition);
+  transition: all 0.18s ease;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 72px;
+  min-height: 76px;
+  position: relative;
 }
-.calendar-cell:hover { border-color: var(--primary-light); box-shadow: var(--shadow-md); }
+.calendar-cell:not(.calendar-cell--empty):hover {
+  background: var(--primary-soft);
+  border-color: var(--primary-light);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+  z-index: 1;
+}
 .calendar-cell--empty { background: transparent; border-color: transparent; cursor: default; }
-.calendar-cell--empty:hover { border-color: transparent; box-shadow: none; }
-.calendar-cell--off { background: #F9FAFB; border-color: #F3F4F6; }
-.calendar-cell--full { background: var(--success-bg); border-color: #A7F3D0; }
-.calendar-cell--partial { background: var(--warning-bg); border-color: #FCD34D; }
-.calendar-cell--incomplete { background: var(--danger-bg); border-color: #FCA5A5; }
-.calendar-cell--today { border: 2px solid var(--primary); }
+.calendar-cell--empty:hover { background: transparent; border-color: transparent; transform: none; box-shadow: none; }
+.calendar-cell--off { background: #f8fafc; border-color: #f1f5f9; }
+.calendar-cell--off:hover { background: #f1f5f9; border-color: #e2e8f0; }
+.calendar-cell--full { background: var(--success-bg); border-color: var(--success-border); }
+.calendar-cell--partial { background: var(--warning-bg); border-color: var(--warning-border); }
+.calendar-cell--incomplete { background: var(--danger-bg); border-color: var(--danger-border); }
+.calendar-cell--today {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.calendar-cell--today::after {
+  content: '今天';
+  position: absolute;
+  top: 4px; right: 6px;
+  font-size: 0.55rem;
+  font-weight: 600;
+  color: var(--primary);
+  opacity: 0.8;
+}
 
-.cell__date { font-size: 0.85rem; font-weight: 600; color: var(--text); }
-.cell__hours { font-size: 0.85rem; font-weight: 700; color: var(--text); margin-top: 2px; }
-.cell__times { font-size: 0.65rem; color: var(--text-muted); margin-top: 1px; }
+.cell__date { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+.cell__hours { font-size: 0.9rem; font-weight: 700; margin-top: 3px; letter-spacing: -0.01em; }
+.cell__times { font-size: 0.62rem; color: var(--text-muted); margin-top: 2px; font-weight: 500; }
 .calendar-cell--off .cell__date { color: var(--text-muted); }
 .calendar-cell--full .cell__hours { color: var(--success-text); }
 .calendar-cell--partial .cell__hours { color: var(--warning-text); }
 .calendar-cell--incomplete .cell__hours { color: var(--danger-text); }
 .calendar-cell--off .cell__hours { color: var(--text-muted); }
 
+.cell__override {
+  position: absolute;
+  bottom: 3px; right: 3px;
+  font-size: 0.5rem;
+  font-weight: 700;
+  width: 14px; height: 14px;
+  border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  line-height: 1;
+}
+.cell__override--work { background: #dbeafe; color: #1d4ed8; }
+.cell__override--rest { background: #fce7f3; color: #be185d; }
+
 /* Empty State */
 .empty-state {
   text-align: center;
-  padding: 48px 16px;
+  padding: 56px 16px 40px;
   color: var(--text-muted);
 }
-.empty-state svg { width: 64px; height: 64px; margin-bottom: 16px; color: var(--text-muted); }
-.empty-state p { font-size: 0.95rem; margin-bottom: 4px; }
-.empty-state .empty-state__hint { font-size: 0.8rem; }
+.empty-state svg { width: 56px; height: 56px; margin-bottom: 16px; color: var(--border); opacity: 0.7; }
+.empty-state p { font-size: 0.9rem; margin-bottom: 4px; color: var(--text-muted); }
+.empty-state .empty-state__hint { font-size: 0.78rem; color: var(--border); }
 
 /* Modal */
 .modal-overlay {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.4);
+  background: rgba(15,23,42,0.45);
   z-index: 100;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 .modal-overlay.active { display: flex; }
 .modal {
   background: var(--surface);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  width: 90%;
-  max-width: 460px;
+  border-radius: var(--radius-xl);
+  padding: 28px 28px 24px;
+  width: 92%;
+  max-width: 440px;
   max-height: 85vh;
   overflow-y: auto;
-  box-shadow: var(--shadow-lg);
-  animation: modalIn 0.2s ease;
+  box-shadow: var(--shadow-xl);
+  animation: modalIn 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 @keyframes modalIn {
-  from { opacity: 0; transform: scale(0.95) translateY(-8px); }
+  from { opacity: 0; transform: scale(0.94) translateY(12px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 .modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
-.modal-header h2 { font-size: 1.2rem; font-weight: 700; }
+.modal-header h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
 .modal-close {
-  width: 32px; height: 32px;
+  width: 36px; height: 36px;
   border: none;
-  background: none;
+  background: var(--bg);
   cursor: pointer;
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   color: var(--text-muted);
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
+  transition: var(--transition);
 }
-.modal-close:hover { background: var(--bg); color: var(--text); }
+.modal-close:hover { background: var(--surface-hover); color: var(--text); }
 
 /* Form */
-.form-group { margin-bottom: 16px; }
-.form-label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary); }
-.form-row { display: flex; gap: 12px; }
+.form-group { margin-bottom: 18px; }
+.form-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+}
+.form-row { display: flex; gap: 14px; }
 .form-row > * { flex: 1; }
 .form-input {
   width: 100%;
-  padding: 9px 12px;
-  border: 1px solid var(--border);
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
   border-radius: var(--radius-sm);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-family: var(--font);
   transition: var(--transition);
   background: var(--surface);
+  color: var(--text);
 }
-.form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-bg); }
+.form-input:hover { border-color: #cbd5e1; }
+.form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
 select.form-input { cursor: pointer; }
-.form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
-.form-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
-.quick-fill { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; }
+.form-hint { font-size: 0.73rem; color: var(--text-muted); margin-top: 4px; }
+.quick-fill { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
 
 /* Upload Zone */
 .upload-zone {
   border: 2px dashed var(--border);
   border-radius: var(--radius-md);
-  padding: 40px 20px;
+  padding: 44px 20px;
   text-align: center;
   cursor: pointer;
   transition: var(--transition);
   margin-bottom: 16px;
+  background: var(--bg);
 }
-.upload-zone:hover, .upload-zone.drag-over { border-color: var(--primary); background: var(--primary-bg); }
-.upload-zone svg { width: 48px; height: 48px; color: var(--text-muted); margin-bottom: 8px; }
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--primary);
+  background: var(--primary-bg);
+  border-style: solid;
+}
+.upload-zone svg { width: 44px; height: 44px; color: var(--text-muted); margin-bottom: 12px; }
 .upload-zone p { font-size: 0.9rem; color: var(--text-secondary); }
-.upload-zone .upload-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+.upload-zone .upload-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; }
 .upload-zone input[type="file"] { display: none; }
 
+/* Focus styles */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.btn:focus-visible, .calendar-cell:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  border-radius: var(--radius-sm);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* OCR progress */
-.ocr-progress { margin: 12px 0; display: none; }
+.ocr-progress { margin: 16px 0; display: none; }
 .ocr-progress.active { display: block; }
 .progress-bar {
-  height: 6px;
+  height: 5px;
   background: var(--border);
   border-radius: 3px;
   overflow: hidden;
 }
 .progress-bar__fill {
   height: 100%;
-  background: var(--primary);
+  background: linear-gradient(90deg, var(--primary), var(--primary-light));
   border-radius: 3px;
-  transition: width 0.3s ease;
+  transition: width 0.4s ease;
   width: 0%;
 }
-.progress-label { font-size: 0.8rem; color: var(--text-secondary); margin-top: 6px; }
+.progress-label { font-size: 0.78rem; color: var(--text-secondary); margin-top: 8px; }
 
 /* OCR Review */
 .ocr-review {
   background: var(--bg);
   border-radius: var(--radius-md);
-  padding: 16px;
-  margin: 12px 0;
+  padding: 18px;
+  margin: 14px 0;
   display: none;
+  border: 1px solid var(--border);
 }
 .ocr-review.active { display: block; }
-.ocr-review__field { margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
-.ocr-review__field label { font-size: 0.8rem; font-weight: 600; min-width: 48px; color: var(--text-secondary); }
+.ocr-review__field { margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+.ocr-review__field label { font-size: 0.8rem; font-weight: 600; min-width: 44px; color: var(--text-secondary); }
 .ocr-review__field input { flex: 1; }
-.ocr-review__field .status-icon { font-size: 0.9rem; }
-.ocr-raw-text { font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; padding: 8px; background: var(--surface); border-radius: var(--radius-sm); max-height: 80px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; }
+.ocr-review__field .status-icon {
+  display: inline-block;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.status-icon--ok { background: var(--success); box-shadow: 0 0 0 3px var(--success-bg); }
+.status-icon--warn { background: var(--warning); box-shadow: 0 0 0 3px var(--warning-bg); }
+.ocr-raw-text { font-size: 0.73rem; color: var(--text-muted); margin-top: 10px; padding: 10px; background: var(--surface); border-radius: var(--radius-sm); max-height: 80px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; border: 1px solid var(--border-light); font-family: var(--font-mono); }
 
 /* Day Detail */
-.day-detail-info { margin-bottom: 16px; }
-.day-detail-info p { margin-bottom: 4px; font-size: 0.9rem; }
-.day-detail-info strong { color: var(--text-secondary); }
+.day-detail-info {
+  background: var(--bg);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  margin-bottom: 18px;
+  border: 1px solid var(--border);
+}
+.day-detail-info p {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+  padding: 4px 0;
+}
+.day-detail-info p:last-child { margin-bottom: 0; }
+.day-detail-info strong { color: var(--text-secondary); font-weight: 500; }
 
 /* Settings */
-.settings-group { margin-bottom: 16px; }
-.workday-toggles { display: flex; gap: 4px; flex-wrap: wrap; }
+.settings-group { margin-bottom: 20px; }
+.workday-toggles { display: flex; gap: 6px; flex-wrap: wrap; }
 .workday-toggle {
-  width: 38px; height: 38px;
-  border: 1px solid var(--border);
+  width: 44px; height: 44px;
+  border: 1.5px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
   transition: var(--transition);
   display: flex; align-items: center; justify-content: center;
+  user-select: none;
 }
-.workday-toggle:hover { border-color: var(--primary-light); }
+.workday-toggle:hover { border-color: var(--primary-light); background: var(--primary-bg); }
 .workday-toggle.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
 /* Toast */
 .toast-container {
   position: fixed;
-  top: 20px;
-  right: 20px;
+  top: 24px;
+  right: 24px;
   z-index: 200;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  pointer-events: none;
 }
 .toast {
-  padding: 12px 18px;
-  border-radius: var(--radius-sm);
-  font-size: 0.9rem;
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  font-weight: 500;
   box-shadow: var(--shadow-lg);
-  animation: toastIn 0.3s ease;
-  max-width: 360px;
+  animation: toastIn 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+  max-width: 340px;
+  pointer-events: auto;
+  backdrop-filter: blur(8px);
 }
 @keyframes toastIn {
-  from { opacity: 0; transform: translateX(40px); }
-  to { opacity: 1; transform: translateX(0); }
+  from { opacity: 0; transform: translateX(48px) scale(0.95); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
 }
-.toast--success { background: var(--success-bg); color: var(--success-text); border: 1px solid #A7F3D0; }
-.toast--error { background: var(--danger-bg); color: var(--danger-text); border: 1px solid #FCA5A5; }
-.toast--info { background: var(--primary-bg); color: var(--primary-dark); border: 1px solid #C7D2FE; }
+.toast--success { background: #ecfdf5; color: var(--success-text); border: 1px solid var(--success-border); }
+.toast--error { background: #fef2f2; color: var(--danger-text); border: 1px solid var(--danger-border); }
+.toast--info { background: var(--primary-bg); color: var(--primary-dark); border: 1px solid var(--primary-light); }
 
 /* Footer */
 .app-footer {
   text-align: center;
-  padding: 16px 0;
-  font-size: 0.75rem;
+  padding: 20px 0 4px;
+  font-size: 0.73rem;
   color: var(--text-muted);
-  border-top: 1px solid var(--border);
-  margin-top: 8px;
+  border-top: 1px solid var(--border-light);
+  margin-top: 12px;
+  letter-spacing: 0.02em;
 }
 
 /* Responsive */
 @media (max-width: 768px) {
   .summary-section { grid-template-columns: repeat(2, 1fr); }
-  .calendar-cell { aspect-ratio: auto; min-height: 56px; padding: 4px; }
+  .calendar-section { padding: 14px; border-radius: var(--radius-md); }
+  .calendar-cell { aspect-ratio: auto; min-height: 58px; padding: 4px 3px; border-radius: var(--radius-xs); }
   .cell__times { display: none; }
-  .modal { width: 95%; padding: 16px; max-height: 90vh; }
-  .app-title { font-size: 1.2rem; }
+  .calendar-cell--today::after { content: '今'; top: 2px; right: 3px; font-size: 0.5rem; }
+  .modal { width: 94%; padding: 22px 18px 18px; border-radius: var(--radius-lg); max-height: 88vh; }
+  .app-title { font-size: 1.15rem; }
+  .app-title svg { width: 26px; height: 26px; }
   .form-row { flex-direction: column; }
 }
 @media (max-width: 480px) {
+  .app-container { padding: 16px 10px 40px; }
   .summary-section { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .summary-card { padding: 12px; }
-  .summary-card__value { font-size: 1.2rem; }
-  .app-header { flex-wrap: wrap; gap: 8px; }
-  .month-nav .month-label { min-width: 120px; font-size: 1rem; }
+  .summary-card { padding: 14px 12px; border-radius: var(--radius-sm); }
+  .summary-card__value { font-size: 1.25rem; }
+  .app-header { flex-wrap: wrap; gap: 10px; }
+  .month-nav .month-label { min-width: 110px; font-size: 0.88rem; }
   .action-bar { flex-direction: column; }
-  .btn { justify-content: center; }
+  .action-bar .btn { justify-content: center; }
+  .calendar-section { padding: 10px; }
+  .calendar-cell { min-height: 50px; }
+  .calendar-cell--today::after { display: none; }
+  .cell__date { font-size: 0.75rem; }
+  .cell__hours { font-size: 0.78rem; }
+  .calendar-weekday { font-size: 0.68rem; }
 }
 </style>
 </head>
@@ -437,9 +615,9 @@ select.form-input { cursor: pointer; }
       考勤时间统计
     </div>
     <div class="month-nav">
-      <button id="btn-prev-month" title="上一月">&lsaquo;</button>
+      <button id="btn-prev-month" title="上一月" aria-label="上一月">&lsaquo;</button>
       <span class="month-label" id="month-label">2026年 07月</span>
-      <button id="btn-next-month" title="下一月">&rsaquo;</button>
+      <button id="btn-next-month" title="下一月" aria-label="下一月">&rsaquo;</button>
       <button class="btn-today" id="btn-today">今天</button>
     </div>
   </header>
@@ -460,6 +638,7 @@ select.form-input { cursor: pointer; }
       <div class="summary-card__label">日均工时</div>
       <div class="summary-card__value" id="stat-avg">0h</div>
       <div class="summary-card__sub" id="stat-target">目标 8h/天</div>
+      <div class="summary-card__sub" id="stat-remaining-line" style="color:var(--text-muted)"></div>
     </div>
     <div class="summary-card summary-card--today">
       <div class="summary-card__label">今日打卡</div>
@@ -478,7 +657,7 @@ select.form-input { cursor: pointer; }
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
       上传截图识别
     </button>
-    <button class="btn btn-secondary" id="btn-settings" style="margin-left:auto">
+    <button class="btn btn-secondary" id="btn-settings" style="margin-left:auto" aria-label="设置">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
     </button>
   </section>
@@ -605,6 +784,12 @@ select.form-input { cursor: pointer; }
       <p><strong>时长：</strong><span id="detail-hours"></span></p>
       <p><strong>来源：</strong><span id="detail-source"></span></p>
       <p><strong>备注：</strong><span id="detail-notes"></span></p>
+      <p><strong>调休：</strong><span id="detail-override"></span></p>
+    </div>
+    <div class="form-actions" style="flex-wrap:wrap; gap:6px;">
+      <button class="btn btn-sm" id="btn-toggle-work" style="background:#dbeafe;color:#1d4ed8;border:none;">标记为调班（上班）</button>
+      <button class="btn btn-sm" id="btn-toggle-rest" style="background:#fce7f3;color:#be185d;border:none;">标记为调休（休息）</button>
+      <button class="btn btn-sm btn-secondary" id="btn-toggle-clear" style="display:none;">取消调休标记</button>
     </div>
     <div class="form-actions">
       <button class="btn btn-danger btn-sm" id="btn-delete-day">删除记录</button>
@@ -626,6 +811,10 @@ select.form-input { cursor: pointer; }
       <input type="number" class="form-input" id="setting-target-hours" min="1" max="16" step="0.5">
     </div>
     <div class="settings-group">
+      <label class="form-label">每月目标工时（小时，留空则自动 = 每日×工作日天数）</label>
+      <input type="number" class="form-input" id="setting-monthly-target" min="1" max="500" step="0.5" placeholder="自动计算">
+    </div>
+    <div class="settings-group">
       <label class="form-label">工作日</label>
       <div class="workday-toggles" id="workday-toggles">
         <button class="workday-toggle" data-day="1">一</button>
@@ -640,8 +829,9 @@ select.form-input { cursor: pointer; }
     <div class="form-actions" style="flex-wrap:wrap; justify-content:space-between;">
       <div>
         <button class="btn btn-secondary btn-sm" id="btn-export">导出数据</button>
+        <button class="btn btn-secondary btn-sm" id="btn-export-template">导出模板</button>
         <button class="btn btn-secondary btn-sm" id="btn-import">导入数据</button>
-        <input type="file" id="import-file-input" accept=".json" style="display:none">
+        <input type="file" id="import-file-input" accept=".json,.csv" style="display:none">
       </div>
       <div>
         <button class="btn btn-danger btn-sm" id="btn-clear-data">清空数据</button>
@@ -756,6 +946,36 @@ function todayKey() {
   return formatDateKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
 }
 
+function isEffectiveWorkday(year, month, day, workDays, records) {
+  const dow = new Date(year, month - 1, day).getDay();
+  const key = formatDateKey(year, month, day);
+  const override = records && records[key] && records[key].override;
+  if (override === 'work') return true;   // 调班：休息日上班
+  if (override === 'rest') return false;  // 调休：工作日休息
+  return workDays.includes(dow);
+}
+
+function countWorkdaysInMonth(year, month, workDays, records) {
+  const daysInMonth = new Date(year, month, 0).getDate();
+  let count = 0;
+  for (let d = 1; d <= daysInMonth; d++) {
+    if (isEffectiveWorkday(year, month, d, workDays, records)) count++;
+  }
+  return count;
+}
+
+function countRemainingWorkdays(year, month, workDays, records) {
+  const today = new Date();
+  const daysInMonth = new Date(year, month, 0).getDate();
+  let count = 0;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(year, month - 1, d);
+    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (date >= todayStart && isEffectiveWorkday(year, month, d, workDays, records)) count++;
+  }
+  return count;
+}
+
 function monthlyStats(data, year, month) {
   const daysInMonth = new Date(year, month, 0).getDate();
   let totalHours = 0;
@@ -774,12 +994,25 @@ function monthlyStats(data, year, month) {
     }
   }
 
+  // Calculate remaining daily hours needed
+  const target = data.settings.targetHoursPerDay;
+  const totalWorkdays = countWorkdaysInMonth(year, month, data.settings.workDays, data.records);
+  const targetTotal = data.settings.monthlyTargetHours || (target * totalWorkdays);
+  const remaining = targetTotal - totalHours;
+  const remainingWorkdays = countRemainingWorkdays(year, month, data.settings.workDays, data.records);
+  const remainingDaily = remainingWorkdays > 0 ? Math.round((remaining / remainingWorkdays) * 100) / 100 : 0;
+
   return {
     totalHours: Math.round(totalHours * 100) / 100,
     workedDays,
     completeDays,
     avgHours: workedDays > 0 ? Math.round((totalHours / workedDays) * 100) / 100 : 0,
-    daysInMonth
+    daysInMonth,
+    totalWorkdays,
+    targetTotal: targetTotal,
+    remainingWorkdays,
+    remainingDaily,
+    onTrack: remaining <= 0
   };
 }
 
@@ -838,9 +1071,24 @@ function renderSummaryCards(data, year, month) {
   document.getElementById('stat-days').textContent = stats.workedDays + ' 天';
   document.getElementById('stat-total-days').textContent = '本月共 ' + stats.daysInMonth + ' 天';
   document.getElementById('stat-total').textContent = stats.totalHours + 'h';
-  document.getElementById('stat-complete').textContent = '满勤 ' + stats.completeDays + ' 天';
+  document.getElementById('stat-complete').textContent = '目标 ' + stats.targetTotal + 'h';
   document.getElementById('stat-avg').textContent = stats.avgHours + 'h';
   document.getElementById('stat-target').textContent = '目标 ' + data.settings.targetHoursPerDay + 'h/天';
+
+  // Remaining daily hours needed — shown in the 日均工时 card
+  var remainingLine = document.getElementById('stat-remaining-line');
+  if (stats.workedDays === 0) {
+    remainingLine.textContent = '';
+  } else if (stats.onTrack) {
+    remainingLine.textContent = '已超额达标';
+    remainingLine.style.color = 'var(--success)';
+  } else if (stats.remainingWorkdays === 0) {
+    remainingLine.textContent = '本月已无剩余工作日';
+    remainingLine.style.color = 'var(--text-muted)';
+  } else {
+    remainingLine.textContent = '还需 ' + formatHours(stats.remainingDaily) + '/天（剩' + stats.remainingWorkdays + '天）';
+    remainingLine.style.color = 'var(--warning)';
+  }
 
   const todayRec = data.records[todayKey()];
   const todayEl = document.getElementById('stat-today');
@@ -874,7 +1122,11 @@ function renderCalendarGrid(data, year, month) {
   const today = new Date();
   const todayDateKey = formatDateKey(today.getFullYear(), today.getMonth() + 1, today.getDate());
   const settings = data.settings;
-  const isWorkDay = function(day) { return settings.workDays.includes(day); };
+  const effWorkday = function(day, rec) {
+    if (rec && rec.override === 'work') return true;
+    if (rec && rec.override === 'rest') return false;
+    return settings.workDays.includes(day);
+  };
   const weekendDays = [6, 0];
 
   // Empty cells before first day
@@ -904,12 +1156,14 @@ function renderCalendarGrid(data, year, month) {
     let hoursDisplay = '';
     let timesDisplay = '';
 
+    const isEffWork = effWorkday(dow, rec);
+
     if (rec) {
       const hours = dailyHours(rec.clockIn, rec.clockOut);
       if (hours !== null) {
         hoursDisplay = formatHours(hours);
         const target = settings.targetHoursPerDay;
-        if (!isWorkDay(dow) && hours > 0) {
+        if (!isEffWork && hours > 0) {
           statusClass = 'calendar-cell--partial';
         } else if (hours >= target) {
           statusClass = 'calendar-cell--full';
@@ -921,17 +1175,23 @@ function renderCalendarGrid(data, year, month) {
         statusClass = 'calendar-cell--incomplete';
       }
       timesDisplay = (rec.clockIn || '--') + ' / ' + (rec.clockOut || '--');
-    } else if (isWeekend && !isWorkDay(dow)) {
+    } else if (!isEffWork) {
       statusClass = 'calendar-cell--off';
     }
 
     if (isToday) cell.classList.add('calendar-cell--today');
     cell.classList.add(statusClass);
 
+    // Override badge
+    var overrideBadge = '';
+    if (rec && rec.override === 'work') overrideBadge = '<span class="cell__override cell__override--work">班</span>';
+    if (rec && rec.override === 'rest') overrideBadge = '<span class="cell__override cell__override--rest">休</span>';
+
     cell.innerHTML =
       '<span class="cell__date">' + day + '</span>' +
       '<span class="cell__hours">' + hoursDisplay + '</span>' +
-      (timesDisplay ? '<span class="cell__times">' + timesDisplay + '</span>' : '');
+      (timesDisplay ? '<span class="cell__times">' + timesDisplay + '</span>' : '') +
+      overrideBadge;
 
     cell.addEventListener('click', function() { openDayDetail(dateKey); });
     grid.appendChild(cell);
@@ -966,6 +1226,48 @@ function openDayDetail(dateKey) {
   document.getElementById('detail-hours').textContent = (rec && rec.clockIn && rec.clockOut) ? formatHoursHM(dailyHours(rec.clockIn, rec.clockOut)) : '--';
   document.getElementById('detail-source').textContent = (rec && rec.source === 'ocr') ? '截图识别' : ((rec && rec.source === 'manual') ? '手动录入' : '--');
   document.getElementById('detail-notes').textContent = (rec && rec.notes) || '--';
+
+  // Override status
+  var override = rec && rec.override;
+  var overrideEl = document.getElementById('detail-override');
+  var btnWork = document.getElementById('btn-toggle-work');
+  var btnRest = document.getElementById('btn-toggle-rest');
+  var btnClear = document.getElementById('btn-toggle-clear');
+  if (override === 'work') {
+    overrideEl.textContent = '调班（休息日上班）';
+    overrideEl.style.color = '#1d4ed8';
+    btnWork.style.display = 'none';
+    btnRest.style.display = 'none';
+    btnClear.style.display = '';
+  } else if (override === 'rest') {
+    overrideEl.textContent = '调休（工作日休息）';
+    overrideEl.style.color = '#be185d';
+    btnWork.style.display = 'none';
+    btnRest.style.display = 'none';
+    btnClear.style.display = '';
+  } else {
+    overrideEl.textContent = '无';
+    overrideEl.style.color = 'var(--text-muted)';
+    btnWork.style.display = '';
+    btnRest.style.display = '';
+    btnClear.style.display = 'none';
+  }
+
+  var saveOverride = function(val) {
+    var d = Storage.load();
+    if (!d.records[dateKey]) {
+      d.records[dateKey] = { clockIn: '', clockOut: '', source: 'manual', notes: '', override: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    }
+    d.records[dateKey].override = val;
+    Storage.save(d);
+    Modal.close();
+    renderAll(currentYear, currentMonth);
+    openDayDetail(dateKey);
+  };
+  btnWork.onclick = function() { saveOverride('work'); };
+  btnRest.onclick = function() { saveOverride('rest'); };
+  btnClear.onclick = function() { saveOverride(null); };
+
   document.getElementById('modal-day-title').textContent = dateKey + ' 考勤详情';
 
   document.getElementById('btn-delete-day').onclick = function() {
@@ -994,12 +1296,13 @@ function openManualEntry(dateKey) {
   const data = Storage.load();
   const rec = data.records[dateKey];
 
+  var hasRecord = rec && (rec.clockIn || rec.clockOut);
   document.getElementById('input-date').value = dateKey;
-  document.getElementById('input-clockin').value = (rec && rec.clockIn) || '';
-  document.getElementById('input-clockout').value = (rec && rec.clockOut) || '';
+  document.getElementById('input-clockin').value = (rec && rec.clockIn) || (hasRecord ? '' : '09:30');
+  document.getElementById('input-clockout').value = (rec && rec.clockOut) || (hasRecord ? '' : '19:30');
   document.getElementById('input-notes').value = (rec && rec.notes) || '';
   document.getElementById('input-edit-date').value = dateKey;
-  document.getElementById('modal-manual-title').textContent = (rec && (rec.clockIn || rec.clockOut)) ? '编辑考勤记录' : '手动录入考勤';
+  document.getElementById('modal-manual-title').textContent = hasRecord ? '编辑考勤记录' : '手动录入考勤';
 
   Modal.open('manual');
 }
@@ -1052,6 +1355,7 @@ document.getElementById('btn-save-manual').addEventListener('click', function() 
     clockOut: clockOut || '',
     source: 'manual',
     notes: notes,
+    override: (existing && existing.override) || null,
     createdAt: (existing && existing.createdAt) || now,
     updatedAt: now
   };
@@ -1304,9 +1608,9 @@ async function processImage(img) {
     document.getElementById('ocr-clockin').value = parsed.clockIn || '';
     document.getElementById('ocr-clockout').value = parsed.clockOut || '';
     document.getElementById('ocr-confidence').textContent = '(置信度 ' + confidence + '%)';
-    document.getElementById('ocr-date-status').textContent = parsed.date ? '✅' : '⚠️';
-    document.getElementById('ocr-clockin-status').textContent = parsed.clockIn ? '✅' : '⚠️';
-    document.getElementById('ocr-clockout-status').textContent = parsed.clockOut ? '✅' : '⚠️';
+    document.getElementById('ocr-date-status').className = 'status-icon ' + (parsed.date ? 'status-icon--ok' : 'status-icon--warn');
+    document.getElementById('ocr-clockin-status').className = 'status-icon ' + (parsed.clockIn ? 'status-icon--ok' : 'status-icon--warn');
+    document.getElementById('ocr-clockout-status').className = 'status-icon ' + (parsed.clockOut ? 'status-icon--ok' : 'status-icon--warn');
     document.getElementById('ocr-raw-text').textContent = text;
 
     ocrReview.classList.add('active');
@@ -1329,9 +1633,9 @@ async function processImage(img) {
     document.getElementById('ocr-clockin').value = '';
     document.getElementById('ocr-clockout').value = '';
     document.getElementById('ocr-confidence').textContent = '(识别失败)';
-    document.getElementById('ocr-date-status').textContent = '⚠️';
-    document.getElementById('ocr-clockin-status').textContent = '⚠️';
-    document.getElementById('ocr-clockout-status').textContent = '⚠️';
+    document.getElementById('ocr-date-status').className = 'status-icon status-icon--warn';
+    document.getElementById('ocr-clockin-status').className = 'status-icon status-icon--warn';
+    document.getElementById('ocr-clockout-status').className = 'status-icon status-icon--warn';
     document.getElementById('ocr-raw-text').textContent = 'OCR引擎加载失败，请检查网络连接后重试';
     ocrReview.classList.add('active');
     saveBtn.style.display = '';
@@ -1429,6 +1733,7 @@ document.getElementById('btn-save-ocr').addEventListener('click', function() {
     clockOut: clockOut || '',
     source: 'ocr',
     notes: '',
+    override: (existing && existing.override) || null,
     createdAt: (existing && existing.createdAt) || now,
     updatedAt: now
   };
@@ -1446,6 +1751,7 @@ document.getElementById('btn-save-ocr').addEventListener('click', function() {
 document.getElementById('btn-settings').addEventListener('click', function() {
   const data = Storage.load();
   document.getElementById('setting-target-hours').value = data.settings.targetHoursPerDay;
+  document.getElementById('setting-monthly-target').value = data.settings.monthlyTargetHours || '';
 
   const toggles = document.getElementById('workday-toggles').querySelectorAll('.workday-toggle');
   toggles.forEach(function(btn) {
@@ -1487,6 +1793,8 @@ document.getElementById('btn-save-settings').addEventListener('click', function(
     return;
   }
 
+  const monthlyVal = document.getElementById('setting-monthly-target').value.trim();
+  data.settings.monthlyTargetHours = monthlyVal ? parseFloat(monthlyVal) : null;
   data.settings.targetHoursPerDay = targetHours;
   data.settings.workDays = workDays;
   Storage.save(data);
@@ -1510,6 +1818,39 @@ document.getElementById('btn-export').addEventListener('click', function() {
   showToast('数据已导出', 'success');
 });
 
+document.getElementById('btn-export-template').addEventListener('click', function() {
+  // Generate CSV template with BOM for Excel Chinese support
+  var bom = '﻿';
+  var header = '日期,上班时间,下班时间,备注';
+  var rows = [header];
+
+  // Add current month's existing records
+  var data = Storage.load();
+  var firstDay = formatDateKey(currentYear, currentMonth, 1);
+  var daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+
+  for (var d = 1; d <= daysInMonth; d++) {
+    var key = formatDateKey(currentYear, currentMonth, d);
+    var rec = data.records[key];
+    var clockIn = (rec && rec.clockIn) || '';
+    var clockOut = (rec && rec.clockOut) || '';
+    var notes = (rec && rec.notes) || '';
+    // Escape commas in notes
+    if (notes.indexOf(',') !== -1) notes = '"' + notes + '"';
+    rows.push(key + ',' + clockIn + ',' + clockOut + ',' + notes);
+  }
+
+  var csv = bom + rows.join('\n');
+  var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'attendance_template_' + currentYear + String(currentMonth).padStart(2,'0') + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('模板已导出，可用 Excel 编辑后导入', 'success');
+});
+
 document.getElementById('btn-import').addEventListener('click', function() {
   document.getElementById('import-file-input').click();
 });
@@ -1520,13 +1861,71 @@ document.getElementById('import-file-input').addEventListener('change', function
   const reader = new FileReader();
   reader.onload = function(e) {
     try {
-      const data = JSON.parse(e.target.result);
-      if (!data.records) throw new Error('格式错误');
+      var text = e.target.result;
+
+      // Try JSON first
+      if (text.trim().charAt(0) === '{') {
+        const data = JSON.parse(text);
+        if (!data.records) throw new Error('格式错误');
+        Storage.save(data);
+        renderAll(currentYear, currentMonth);
+        showToast('数据导入成功', 'success');
+        return;
+      }
+
+      // Try CSV
+      var lines = text.split(/\r?\n/).filter(function(l) { return l.trim(); });
+      if (lines.length < 2) throw new Error('CSV 至少需要标题行和一行数据');
+
+      var data = Storage.load();
+      var count = 0;
+      for (var i = 1; i < lines.length; i++) {
+        // Handle quoted fields
+        var parts = [];
+        var current = '';
+        var inQuotes = false;
+        for (var j = 0; j < lines[i].length; j++) {
+          var ch = lines[i][j];
+          if (ch === '"') { inQuotes = !inQuotes; continue; }
+          if (ch === ',' && !inQuotes) { parts.push(current.trim()); current = ''; continue; }
+          current += ch;
+        }
+        parts.push(current.trim());
+
+        var dateKey = parts[0];
+        var clockIn = parts[1] || '';
+        var clockOut = parts[2] || '';
+        var notes = parts[3] || '';
+
+        // Validate date format
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) continue;
+        // Validate time format
+        if (clockIn && !/^\d{2}:\d{2}$/.test(clockIn)) continue;
+        if (clockOut && !/^\d{2}:\d{2}$/.test(clockOut)) continue;
+        // Skip empty rows
+        if (!clockIn && !clockOut) continue;
+
+        var existing = data.records[dateKey];
+        var now = new Date().toISOString();
+        data.records[dateKey] = {
+          clockIn: clockIn,
+          clockOut: clockOut,
+          source: existing ? existing.source : 'manual',
+          notes: notes,
+          override: (existing && existing.override) || null,
+          createdAt: (existing && existing.createdAt) || now,
+          updatedAt: now
+        };
+        count++;
+      }
+
+      if (count === 0) throw new Error('未找到有效数据行');
+
       Storage.save(data);
       renderAll(currentYear, currentMonth);
-      showToast('数据导入成功', 'success');
+      showToast('从 CSV 导入了 ' + count + ' 条记录', 'success');
     } catch (err) {
-      showToast('导入失败：文件格式不正确', 'error');
+      showToast('导入失败：' + (err.message || '格式不正确'), 'error');
     }
   };
   reader.readAsText(file);
