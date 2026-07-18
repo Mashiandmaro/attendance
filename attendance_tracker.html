@@ -1477,9 +1477,10 @@ function openManualEntry(dateKey) {
   Modal.open('manual');
 }
 
-document.getElementById('btn-manual-entry').addEventListener('click', function() {
-  openManualEntry(null);
-});
+var btnManual = document.getElementById('btn-manual-entry');
+if (btnManual) {
+  btnManual.addEventListener('click', function() { openManualEntry(null); });
+}
 
 document.getElementById('quick-fill-now').addEventListener('click', function() {
   document.getElementById('input-date').value = todayKey();
@@ -1816,10 +1817,13 @@ async function processImage(img) {
 // ============================================================
 // OCR: UPLOAD MODAL
 // ============================================================
-document.getElementById('btn-upload-screenshot').addEventListener('click', function() {
-  resetOCRModal();
-  Modal.open('upload');
-});
+var btnUpload = document.getElementById('btn-upload-screenshot');
+if (btnUpload) {
+  btnUpload.addEventListener('click', function() {
+    resetOCRModal();
+    Modal.open('upload');
+  });
+}
 
 function resetOCRModal() {
   document.getElementById('ocr-progress').classList.remove('active');
@@ -2247,7 +2251,8 @@ window.addEventListener('beforeunload', function() {
   // Check if Tesseract loaded
   if (typeof Tesseract === 'undefined') {
     console.warn('Tesseract.js not loaded from CDN, OCR feature will be unavailable');
-    document.getElementById('btn-upload-screenshot').title = 'OCR 引擎未加载，请检查网络连接';
+    var btnUp = document.getElementById('btn-upload-screenshot');
+    if (btnUp) btnUp.title = 'OCR 引擎未加载，请检查网络连接';
   }
 })();
 </script>
