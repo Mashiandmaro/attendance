@@ -228,6 +228,71 @@ body {
 .btn-danger:hover { background: #dc2626; box-shadow: 0 4px 8px rgba(239,68,68,0.3); }
 .btn-sm { padding: 7px 14px; font-size: 0.8rem; font-weight: 500; }
 
+/* Punch Buttons */
+.punch-section {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-bottom: 8px;
+}
+.punch-btn-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.punch-btn {
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+.punch-btn:active { transform: scale(0.95); }
+.punch-btn:hover { border-color: var(--primary-light); box-shadow: var(--shadow-md); }
+.punch-btn--in {
+  border-color: var(--success);
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+.punch-btn--in:hover { border-color: var(--success); }
+.punch-btn--out {
+  border-color: var(--primary);
+  background: var(--primary-bg);
+  color: var(--primary-dark);
+}
+.punch-btn--out:hover { border-color: var(--primary); }
+.punch-btn__icon { color: var(--text-muted); transition: color 0.2s; }
+.punch-btn--in .punch-btn__icon { color: var(--success); }
+.punch-btn--out .punch-btn__icon { color: var(--primary); }
+.punch-btn__label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+.punch-btn--in .punch-btn__label { color: var(--success-text); }
+.punch-btn--out .punch-btn__label { color: var(--primary-dark); }
+.punch-btn__time { font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+.punch-btn--in .punch-btn__time { color: var(--success-text); }
+.punch-btn--out .punch-btn__time { color: var(--primary-dark); }
+
+.punch-hint {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  min-height: 20px;
+}
+.punch-edit-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
 /* Calendar */
 .calendar-section {
   background: var(--surface);
@@ -647,20 +712,34 @@ select.form-input { cursor: pointer; }
     </div>
   </section>
 
-  <!-- Action Bar -->
-  <section class="action-bar">
-    <button class="btn btn-primary" id="btn-manual-entry">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-      手动录入
-    </button>
-    <button class="btn btn-secondary" id="btn-upload-screenshot">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-      上传截图识别
-    </button>
-    <button class="btn btn-secondary" id="btn-settings" style="margin-left:auto" aria-label="设置">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-    </button>
+  <!-- Punch Area -->
+  <section class="punch-section">
+    <div class="punch-btn-wrap">
+      <button class="punch-btn" id="btn-clockin" aria-label="上班打卡">
+        <span class="punch-btn__icon" id="icon-clockin">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </span>
+        <span class="punch-btn__label">上班打卡</span>
+        <span class="punch-btn__time" id="time-clockin">--:--</span>
+      </button>
+    </div>
+    <div class="punch-btn-wrap">
+      <button class="punch-btn" id="btn-clockout" aria-label="下班打卡">
+        <span class="punch-btn__icon" id="icon-clockout">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </span>
+        <span class="punch-btn__label">下班打卡</span>
+        <span class="punch-btn__time" id="time-clockout">--:--</span>
+      </button>
+    </div>
   </section>
+  <div class="punch-hint" id="punch-hint"></div>
+  <div class="punch-edit-row">
+    <button class="btn btn-sm btn-secondary" id="btn-settings" aria-label="设置" style="margin:0 auto">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      设置
+    </button>
+  </div>
 
   <!-- Calendar -->
   <section class="calendar-section">
@@ -677,12 +756,12 @@ select.form-input { cursor: pointer; }
     <div class="empty-state" id="empty-state" style="display:none">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       <p>本月暂无考勤记录</p>
-      <p class="empty-state__hint">点击上方按钮开始录入，或上传打卡截图自动识别</p>
+      <p class="empty-state__hint">点击上方打卡按钮开始记录</p>
     </div>
   </section>
 
   <footer class="app-footer">
-    <span id="storage-info">本地存储</span> · 快捷键: Ctrl+N 手动录入 · Ctrl+U 上传截图 · Esc 关闭弹窗
+    <span id="storage-info">本地存储</span>
   </footer>
 </div>
 
@@ -1116,6 +1195,83 @@ function renderSummaryCards(data, year, month) {
   }
 
   document.getElementById('month-label').textContent = year + '年 ' + String(month).padStart(2, '0') + '月';
+
+  // Update punch buttons
+  updatePunchButtons(data);
+}
+
+function updatePunchButtons(data) {
+  var todayRec = data.records[todayKey()];
+  var btnIn = document.getElementById('btn-clockin');
+  var btnOut = document.getElementById('btn-clockout');
+  var timeIn = document.getElementById('time-clockin');
+  var timeOut = document.getElementById('time-clockout');
+  var iconIn = document.getElementById('icon-clockin');
+  var iconOut = document.getElementById('icon-clockout');
+  var hint = document.getElementById('punch-hint');
+  var now = new Date();
+  var nowStr = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+
+  var clockedIn = todayRec && todayRec.clockIn;
+  var clockedOut = todayRec && todayRec.clockOut;
+  var target = data.settings.targetHoursPerDay;
+
+  // Suggested out time
+  var suggestStr = '--:--';
+  if (clockedIn) {
+    var inMin = toMinutes(todayRec.clockIn);
+    if (inMin !== null) {
+      var outMin = inMin + target * 60;
+      if (outMin >= 1440) outMin -= 1440;
+      var outH = Math.floor(outMin / 60);
+      var outM = Math.floor(outMin % 60);
+      suggestStr = String(outH).padStart(2,'0') + ':' + String(outM).padStart(2,'0');
+    }
+  }
+
+  // Clock-in button state
+  btnIn.className = 'punch-btn';
+  if (clockedIn) {
+    btnIn.classList.add('punch-btn--in');
+    timeIn.textContent = todayRec.clockIn;
+    iconIn.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  } else {
+    timeIn.textContent = nowStr;
+  }
+
+  // Clock-out button state
+  btnOut.className = 'punch-btn';
+  if (clockedOut) {
+    btnOut.classList.add('punch-btn--out');
+    timeOut.textContent = todayRec.clockOut;
+    iconOut.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  } else {
+    timeOut.textContent = clockedIn ? suggestStr : nowStr;
+  }
+
+  // Hint text
+  if (clockedIn && clockedOut) {
+    var h = dailyHours(todayRec.clockIn, todayRec.clockOut);
+    var diff = h !== null ? (h - target) : 0;
+    hint.textContent = '今日 ' + todayRec.clockIn + ' - ' + todayRec.clockOut + '（' + formatHours(h) + '）';
+    if (diff >= 0) { hint.style.color = 'var(--success)'; }
+    else { hint.style.color = 'var(--warning)'; hint.textContent += ' 不足 ' + formatHours(Math.abs(diff)); }
+  } else if (clockedIn) {
+    hint.textContent = '建议下班时间 ' + suggestStr;
+    hint.style.color = 'var(--primary)';
+  } else {
+    hint.textContent = '';
+  }
+
+  // Make times clickable to edit
+  if (clockedIn || clockedOut) {
+    timeIn.style.cursor = 'pointer';
+    timeIn.title = '点击修改';
+    timeIn.onclick = function() { openManualEntry(todayKey()); };
+    timeOut.style.cursor = 'pointer';
+    timeOut.title = '点击修改';
+    timeOut.onclick = function() { openManualEntry(todayKey()); };
+  }
 }
 
 function renderCalendarGrid(data, year, month) {
@@ -1997,6 +2153,59 @@ document.addEventListener('keydown', function(e) {
     resetOCRModal();
     Modal.open('upload');
   }
+});
+
+// Clock-in button
+document.getElementById('btn-clockin').addEventListener('click', function() {
+  var data = Storage.load();
+  var key = todayKey();
+  var rec = data.records[key];
+  var now = new Date();
+  var nowStr = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+
+  if (rec && rec.clockIn) {
+    // Already clocked in - tapping again updates the time
+    if (!confirm('已打卡上班 ' + rec.clockIn + '，是否更新为 ' + nowStr + '？')) return;
+  }
+
+  var existing = data.records[key];
+  data.records[key] = {
+    clockIn: nowStr,
+    clockOut: (existing && existing.clockOut) || '',
+    source: 'manual',
+    notes: (existing && existing.notes) || '',
+    override: (existing && existing.override) || null,
+    createdAt: (existing && existing.createdAt) || new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+  Storage.save(data);
+  renderAll(currentYear, currentMonth);
+  showToast('上班打卡 ' + nowStr, 'success');
+});
+
+// Clock-out button
+document.getElementById('btn-clockout').addEventListener('click', function() {
+  var data = Storage.load();
+  var key = todayKey();
+  var rec = data.records[key];
+
+  if (!rec || !rec.clockIn) {
+    showToast('请先打卡上班', 'error');
+    return;
+  }
+
+  var now = new Date();
+  var nowStr = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+
+  if (rec.clockOut) {
+    if (!confirm('已打卡下班 ' + rec.clockOut + '，是否更新为 ' + nowStr + '？')) return;
+  }
+
+  rec.clockOut = nowStr;
+  rec.updatedAt = new Date().toISOString();
+  Storage.save(data);
+  renderAll(currentYear, currentMonth);
+  showToast('下班打卡 ' + nowStr, 'success');
 });
 
 // Cross-tab sync
