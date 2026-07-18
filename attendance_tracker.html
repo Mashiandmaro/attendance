@@ -949,14 +949,21 @@ const Storage = {
   load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      if (!raw || raw === 'null') return JSON.parse(JSON.stringify(DEFAULT_DATA));
       const data = JSON.parse(raw);
-      if (!data.records) data.records = {};
-      if (!data.settings) data.settings = JSON.parse(JSON.stringify(DEFAULT_DATA.settings));
-      if (!data.settings.workDays) data.settings.workDays = DEFAULT_DATA.settings.workDays;
+      if (!data.records || typeof data.records !== 'object') data.records = {};
+      if (!data.settings || typeof data.settings !== 'object') data.settings = JSON.parse(JSON.stringify(DEFAULT_DATA.settings));
+      if (!data.settings.workDays) data.settings.workDays = DEFAULT_DATA.settings.workDays.slice();
       if (!data.settings.targetHoursPerDay) data.settings.targetHoursPerDay = DEFAULT_DATA.settings.targetHoursPerDay;
+      // Migrate old records missing override field
+      Object.keys(data.records).forEach(function(k) {
+        var r = data.records[k];
+        if (r && !('override' in r)) r.override = null;
+      });
       return data;
     } catch (e) {
+      console.error('Storage load error:', e);
+      showToast('数据读取异常，尝试恢复...', 'error');
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
   },
