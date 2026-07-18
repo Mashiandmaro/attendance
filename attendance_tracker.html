@@ -970,8 +970,8 @@ function countRemainingWorkdays(year, month, workDays, records) {
   let count = 0;
   for (let d = 1; d <= daysInMonth; d++) {
     const date = new Date(year, month - 1, d);
-    const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    if (date >= todayStart && isEffectiveWorkday(year, month, d, workDays, records)) count++;
+    const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    if (date >= tomorrow && isEffectiveWorkday(year, month, d, workDays, records)) count++;
   }
   return count;
 }
@@ -994,11 +994,18 @@ function monthlyStats(data, year, month) {
     }
   }
 
-  // Calculate remaining daily hours needed
+  // Calculate remaining daily hours needed (exclude today)
+  const todayKeyLocal = todayKey();
+  const todayRec = data.records[todayKeyLocal];
+  var todayH = 0;
+  if (todayRec && todayRec.clockIn && todayRec.clockOut) {
+    todayH = dailyHours(todayRec.clockIn, todayRec.clockOut) || 0;
+  }
+  const completedHours = totalHours - todayH;
   const target = data.settings.targetHoursPerDay;
   const totalWorkdays = countWorkdaysInMonth(year, month, data.settings.workDays, data.records);
   const targetTotal = data.settings.monthlyTargetHours || (target * totalWorkdays);
-  const remaining = targetTotal - totalHours;
+  const remaining = targetTotal - completedHours;
   const remainingWorkdays = countRemainingWorkdays(year, month, data.settings.workDays, data.records);
   const remainingDaily = remainingWorkdays > 0 ? Math.round((remaining / remainingWorkdays) * 100) / 100 : 0;
 
